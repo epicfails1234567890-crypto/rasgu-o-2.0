@@ -1,0 +1,1160 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+div{ display:inline-block; }
+#toolbar{
+  display: flex; gap: 8px; margin: 10px 0;
+  align-items: center; flex-wrap: wrap;
+}
+.add-btn{
+  padding: 8px 14px; background: #333; color: white;
+  border: none; border-radius: 4px; font-size: 14px;
+  cursor: pointer; font-family: monospace;
+}
+.add-btn:hover{ background: #555; }
+.add-btn:active{ background: #111; }
+
+#div1 {
+  display: block;
+  width: 800px;
+  height: 340px;
+  min-width: 360px;
+  min-height: 140px;
+  max-width: 98vw;
+  max-height: 80vh;
+  border: 4px solid #aaaaaa;
+  overflow: auto;
+  padding: 4px;
+  box-sizing: border-box;
+  background: white;
+  resize: both;
+}
+#div1::-webkit-resizer{
+  background: linear-gradient(135deg, transparent 50%, #00aa00 50%);
+}
+#div1.drag-activo{
+  background: #f0fff0; border-color: #00aa00;
+  box-shadow: 0 0 10px rgba(0,170,0,0.35) inset;
+}
+#div1:empty::before{
+  content: "Usa los botones para añadir comandos (arrastra la esquina para redimensionar)";
+  color: #999; font-size: 12px;
+  display: block; padding: 10px; text-align: center;
+}
+
+.mostrar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #00ff00;
+  background-color:#008800; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.mostrar:active{ cursor: grabbing; }
+.mostrar.dragging{ opacity: 0.4; }
+#div1.drag-activo .mostrar{ border-color: #66ff66; }
+.hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #004400; border: 2px dashed white;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.mostrar.string-ok .hueco{
+  background: #00aa00; border-color: #ccffcc;
+}
+
+.concatenar{
+  display: inline-flex; align-items: center;
+  background: #ffaa00; border: 2px solid #885500;
+  min-height: 28px; padding: 2px; gap: 3px;
+  max-width: 100%; flex-shrink: 1;
+}
+.concatenar.string-ok{
+  border-color: #00aa00;
+  box-shadow: 0 0 4px rgba(0,170,0,0.5);
+}
+.tipo-concat{
+  background: #885500; color: white; font-size: 10px;
+  padding: 0 4px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid #553300;
+  user-select: none; flex-shrink: 0;
+}
+.concat-hueco{
+  display: inline-flex; align-items: center;
+  gap: 3px; min-width: 60px; min-height: 24px;
+  background: #ffe0b0; border: 2px dashed #885500;
+  padding: 2px; flex-wrap: wrap;
+}
+.agarre-concat{
+  width: 22px; height: 24px;
+  background: #885500; color: white;
+  border-left: 2px solid #553300;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab; font-size: 12px;
+  user-select: none; flex-shrink: 0;
+}
+.agarre-concat:active{
+  cursor: grabbing; background: #664400;
+}
+
+.texto{
+  display: inline-flex; align-items: center;
+  border: 2px solid black; height: 24px;
+  overflow: hidden; max-width: 100%;
+  flex-shrink: 1; background: #ffcc00;
+}
+.tipo{
+  background: #006600; color: white; font-size: 10px;
+  padding: 0 4px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid black;
+  user-select: none; flex-shrink: 0;
+}
+.texto-contenido{
+  padding: 0 6px; min-width: 50px; line-height: 20px;
+  outline: none; cursor: text; color: black;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.texto-contenido:focus{ background: #fff3a0; }
+.agarre{
+  width: 22px; height: 24px;
+  background: #d9a800; border-left: 2px solid black;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab; font-size: 12px;
+  user-select: none; flex-shrink: 0;
+}
+.agarre:active{ cursor: grabbing; background: #b58a00; }
+.texto.no-string{
+  background: #ffd6d6 !important; border-color: #cc0000 !important;
+}
+.texto.no-string .tipo{ background: #cc0000 !important; }
+
+.variable{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #0088ff;
+  background: #004488; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.variable:active{ cursor: grabbing; }
+.variable.dragging{ opacity: 0.4; }
+#div1.drag-activo .variable{ border-color: #66bbff; }
+.tipo-var{
+  background: #0088ff; color: white; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0;
+}
+.var-nombre{
+  background: #001a44; color: #ffffff;
+  border: 1px solid #0088ff; padding: 2px 6px;
+  min-width: 40px; font-family: monospace;
+  font-size: 13px; outline: none; border-radius: 2px;
+  cursor: text; user-select: none;
+}
+.var-nombre:focus{ background: #002a66; border-color: #66bbff; }
+.var-igual{ color: #aaddff; font-weight: bold; user-select: none; }
+.var-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #002244; border: 2px dashed #66aaff;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.variable.string-ok{ border-color: #00aa00; }
+.variable.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.variable.no-string .tipo-var{ background: #cc0000 !important; }
+
+.varget{
+  display: inline-flex; align-items: center;
+  border: 2px solid black; height: 24px;
+  overflow: hidden; max-width: 100%;
+  flex-shrink: 1; background: #cc88ff;
+}
+.tipo-varget{
+  background: #6600aa; color: white; font-size: 10px;
+  padding: 0 4px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid black;
+  user-select: none; flex-shrink: 0;
+}
+.var-nombre-ref{
+  padding: 0 6px; min-width: 40px; line-height: 20px;
+  outline: none; cursor: text; color: black;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.var-nombre-ref:focus{ background: #e0c0ff; }
+.agarre-var{
+  background: #6600aa !important;
+  border-left: 2px solid black !important;
+  color: white;
+}
+.agarre-var:active{ background: #440077 !important; }
+.varget.no-string{
+  background: #ffd6d6 !important; border-color: #cc0000 !important;
+}
+.varget.no-string .tipo-varget{ background: #cc0000 !important; }
+
+/* ===== SUMA ===== */
+.sumavar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #00cc99;
+  background: #006655; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.sumavar:active{ cursor: grabbing; }
+.sumavar.dragging{ opacity: 0.4; }
+#div1.drag-activo .sumavar{ border-color: #66ffdd; }
+.tipo-sum{
+  background: #00cc99; color: #003322; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.suma-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #003322; border: 2px dashed #00cc99;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.sumavar.string-ok{ border-color: #00aa00; }
+.sumavar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.sumavar.no-string .tipo-sum{ background: #cc0000 !important; }
+
+/* ===== MULTIPLICAR ===== */
+.multivar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #ff66cc;
+  background: #660044; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.multivar:active{ cursor: grabbing; }
+.multivar.dragging{ opacity: 0.4; }
+#div1.drag-activo .multivar{ border-color: #ffaadd; }
+.tipo-mult{
+  background: #ff66cc; color: #330022; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.multi-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #330022; border: 2px dashed #ff66cc;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.multivar.string-ok{ border-color: #00aa00; }
+.multivar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.multivar.no-string .tipo-mult{ background: #cc0000 !important; }
+
+/* ===== POTENCIA ===== */
+.potvar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #99ff00;
+  background: #445500; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.potvar:active{ cursor: grabbing; }
+.potvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .potvar{ border-color: #ccff66; }
+.tipo-pot{
+  background: #99ff00; color: #223300; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.pot-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #334400; border: 2px dashed #99ff00;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.potvar.string-ok{ border-color: #00aa00; }
+.potvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.potvar.no-string .tipo-pot{ background: #cc0000 !important; }
+
+@keyframes sacudir{
+  0%,100%{ transform: translateX(0); }
+  25%{ transform: translateX(-5px); }
+  75%{ transform: translateX(5px); }
+}
+.rechazo{ animation: sacudir .3s; }
+
+.mostrar, .concatenar, .texto, .variable, .varget, .sumavar, .multivar, .potvar{ position: relative; }
+.mostrar:hover,
+.concatenar:hover,
+.texto:hover,
+.variable:hover,
+.varget:hover,
+.sumavar:hover,
+.multivar:hover,
+.potvar:hover{
+  outline: 1px dotted rgba(255,0,0,0.6);
+  outline-offset: 1px;
+}
+
+#btnEjecutar{
+  padding: 10px 20px; background: #00aa00; color: white;
+  border: none; font-size: 18px; cursor: pointer; margin: 10px 0;
+}
+#pantalla{
+  display: block; width: 350px; min-height: 100px;
+  border: 4px solid black; background: white;
+  padding: 10px; font-family: monospace; font-size: 18px;
+  white-space: pre-line;
+}
+</style>
+<script>
+let counter = 200;
+
+function esStringValido(texto){ return (texto || "").trim() !== ""; }
+function textoDe(bloqueTexto){
+  const c = bloqueTexto.querySelector(".texto-contenido");
+  return c ? c.textContent : "";
+}
+function nombreVarDe(variableEl){
+  const n = variableEl.querySelector(".var-nombre");
+  return n ? n.textContent.trim() : "";
+}
+function nombreRefDe(vargetEl){
+  const n = vargetEl.querySelector(".var-nombre-ref");
+  return n ? n.textContent.trim() : "";
+}
+function itemEsValido(el){
+  if (el.classList.contains('texto'))  return esStringValido(textoDe(el));
+  if (el.classList.contains('varget')) return nombreRefDe(el) !== '';
+  return false;
+}
+
+function refrescarEstado(){
+  document.querySelectorAll('.texto').forEach(t => {
+    t.classList.toggle('no-string', !esStringValido(textoDe(t)));
+  });
+  document.querySelectorAll('.varget').forEach(v => {
+    v.classList.toggle('no-string', nombreRefDe(v) === '');
+  });
+  document.querySelectorAll('.variable').forEach(v => {
+    const name = nombreVarDe(v);
+    const hueco = v.querySelector('.var-hueco');
+    const hasItem = hueco && hueco.querySelectorAll('.texto, .varget').length > 0;
+    v.classList.toggle('no-string', name === '');
+    v.classList.toggle('string-ok', name !== '' && hasItem);
+  });
+  document.querySelectorAll('.sumavar').forEach(v => {
+    const name = nombreVarDe(v);
+    const hueco = v.querySelector('.suma-hueco');
+    const items = hueco ? hueco.querySelectorAll('.texto, .varget') : [];
+    v.classList.toggle('no-string', name === '' || items.length === 0);
+    v.classList.toggle('string-ok', name !== '' && items.length > 0);
+  });
+  document.querySelectorAll('.multivar').forEach(v => {
+    const name = nombreVarDe(v);
+    const hueco = v.querySelector('.multi-hueco');
+    const items = hueco ? hueco.querySelectorAll('.texto, .varget') : [];
+    v.classList.toggle('no-string', name === '' || items.length === 0);
+    v.classList.toggle('string-ok', name !== '' && items.length > 0);
+  });
+  document.querySelectorAll('.potvar').forEach(v => {
+    const name = nombreVarDe(v);
+    const hueco = v.querySelector('.pot-hueco');
+    const items = hueco ? hueco.querySelectorAll('.texto, .varget') : [];
+    v.classList.toggle('no-string', name === '' || items.length === 0);
+    v.classList.toggle('string-ok', name !== '' && items.length > 0);
+  });
+  document.querySelectorAll('.concatenar').forEach(c => {
+    const items = c.querySelectorAll('.texto, .varget');
+    const ok = [...items].some(itemEsValido);
+    c.classList.toggle('string-ok', ok);
+  });
+  document.querySelectorAll('.mostrar').forEach(m => {
+    const hueco = m.querySelector('.hueco');
+    if (!hueco) return;
+    const items = hueco.querySelectorAll('.texto, .varget');
+    const ok = [...items].some(itemEsValido);
+    m.classList.toggle('string-ok', ok);
+  });
+}
+
+function rechazar(el){
+  if (!el) return;
+  el.classList.add("rechazo");
+  setTimeout(() => el.classList.remove("rechazo"), 320);
+}
+
+/* ------------------------- DRAG START ------------------------- */
+function dragstartHandler(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+
+  const agarre = target.closest('.agarre');
+  if (agarre){
+    const texto = agarre.closest('.texto');
+    if (texto){ ev.dataTransfer.setData("text", texto.id); ev.dataTransfer.effectAllowed = "move"; return; }
+    const varget = agarre.closest('.varget');
+    if (varget){ ev.dataTransfer.setData("varget", varget.id); ev.dataTransfer.effectAllowed = "move"; return; }
+  }
+
+  const agarreConcat = target.closest('.agarre-concat');
+  if (agarreConcat){
+    const concat = agarreConcat.closest('.concatenar');
+    if (concat){ ev.dataTransfer.setData("concat", concat.id); ev.dataTransfer.effectAllowed = "move"; return; }
+  }
+
+  const texto = target.closest('.texto');
+  if (texto){ ev.dataTransfer.setData("text", texto.id); ev.dataTransfer.effectAllowed = "move"; return; }
+
+  const varget = target.closest('.varget');
+  if (varget){ ev.dataTransfer.setData("varget", varget.id); ev.dataTransfer.effectAllowed = "move"; return; }
+
+  const potvar = target.closest('.potvar');
+  if (potvar){
+    ev.dataTransfer.setData("potvar", potvar.id);
+    ev.dataTransfer.effectAllowed = "move";
+    potvar.classList.add("dragging");
+    document.getElementById("div1").classList.add("drag-activo");
+    return;
+  }
+
+  const multivar = target.closest('.multivar');
+  if (multivar){
+    ev.dataTransfer.setData("multivar", multivar.id);
+    ev.dataTransfer.effectAllowed = "move";
+    multivar.classList.add("dragging");
+    document.getElementById("div1").classList.add("drag-activo");
+    return;
+  }
+
+  const sumavar = target.closest('.sumavar');
+  if (sumavar){
+    ev.dataTransfer.setData("sumavar", sumavar.id);
+    ev.dataTransfer.effectAllowed = "move";
+    sumavar.classList.add("dragging");
+    document.getElementById("div1").classList.add("drag-activo");
+    return;
+  }
+
+  const variable = target.closest('.variable');
+  if (variable){
+    ev.dataTransfer.setData("variable", variable.id);
+    ev.dataTransfer.effectAllowed = "move";
+    variable.classList.add("dragging");
+    document.getElementById("div1").classList.add("drag-activo");
+    return;
+  }
+
+  const mostrar = target.closest('.mostrar');
+  if (mostrar){
+    ev.dataTransfer.setData("mostrar", mostrar.id);
+    ev.dataTransfer.effectAllowed = "move";
+    mostrar.classList.add("dragging");
+    document.getElementById("div1").classList.add("drag-activo");
+  }
+}
+
+function dragendHandler(ev){
+  document.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
+  const div1 = document.getElementById("div1");
+  if (div1) div1.classList.remove("drag-activo");
+}
+
+function dragoverHandler(ev){
+  ev.preventDefault();
+  ev.dataTransfer.dropEffect = "move";
+}
+
+/* ------------------------- DROP ------------------------- */
+function dropHandler(ev){
+  ev.preventDefault();
+  ev.stopPropagation();
+
+  const div1 = document.getElementById("div1");
+  const dt = ev.dataTransfer;
+
+  const topId = dt.getData("mostrar") || dt.getData("variable") ||
+                dt.getData("sumavar") || dt.getData("multivar") || dt.getData("potvar");
+  if (topId){
+    const el = document.getElementById(topId);
+    if (!el || !div1.contains(ev.target)) return;
+    const after = getDragAfterElement(div1, ev.clientY);
+    if (after == null) div1.appendChild(el);
+    else div1.insertBefore(el, after);
+    return;
+  }
+
+  const concatId = dt.getData("concat");
+  if (concatId){
+    const el = document.getElementById(concatId);
+    if (!el) return;
+    if (ev.target.closest(".concat-hueco")) return;
+    const target = ev.target.closest(".hueco, .var-hueco, .suma-hueco, .multi-hueco, .pot-hueco");
+    if (!target) return;
+    const textos = el.querySelectorAll('.texto, .varget');
+    const ok = [...textos].some(itemEsValido);
+    if (!ok){ rechazar(target.closest(".mostrar, .variable, .sumavar, .multivar, .potvar")); return; }
+    target.appendChild(el);
+    refrescarEstado();
+    return;
+  }
+
+  const itemId = dt.getData("text") || dt.getData("varget");
+  if (itemId){
+    const el = document.getElementById(itemId);
+    if (!el) return;
+    const target = ev.target.closest(".concat-hueco, .var-hueco, .suma-hueco, .multi-hueco, .pot-hueco");
+    if (!target) return;
+    if (!itemEsValido(el)){
+      rechazar(target.closest(".concatenar, .variable, .sumavar, .multivar, .potvar"));
+      return;
+    }
+    const targetItem = ev.target.closest('.texto, .varget');
+    if (targetItem && targetItem.parentElement === target && targetItem !== el){
+      target.insertBefore(el, targetItem);
+    } else {
+      target.appendChild(el);
+    }
+    refrescarEstado();
+    return;
+  }
+}
+
+function getDragAfterElement(container, y){
+  const elements = [...container.querySelectorAll(
+    '.mostrar:not(.dragging), .variable:not(.dragging), .sumavar:not(.dragging), .multivar:not(.dragging), .potvar:not(.dragging)'
+  )];
+  return elements.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset){
+      return { offset, element: child };
+    }
+    return closest;
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+/* ------------------------- BORRAR CON CLICK DERECHO ------------------------- */
+document.addEventListener("contextmenu", ev => {
+  const texto = ev.target.closest && ev.target.closest('.texto');
+  if (texto){ ev.preventDefault(); texto.remove(); refrescarEstado(); return; }
+  const varget = ev.target.closest && ev.target.closest('.varget');
+  if (varget){ ev.preventDefault(); varget.remove(); refrescarEstado(); return; }
+  const concat = ev.target.closest && ev.target.closest('.concatenar');
+  if (concat){ ev.preventDefault(); concat.remove(); refrescarEstado(); return; }
+  const potvar = ev.target.closest && ev.target.closest('.potvar');
+  if (potvar){ ev.preventDefault(); potvar.remove(); refrescarEstado(); return; }
+  const multivar = ev.target.closest && ev.target.closest('.multivar');
+  if (multivar){ ev.preventDefault(); multivar.remove(); refrescarEstado(); return; }
+  const sumavar = ev.target.closest && ev.target.closest('.sumavar');
+  if (sumavar){ ev.preventDefault(); sumavar.remove(); refrescarEstado(); return; }
+  const variable = ev.target.closest && ev.target.closest('.variable');
+  if (variable){ ev.preventDefault(); variable.remove(); refrescarEstado(); return; }
+  const mostrar = ev.target.closest && ev.target.closest('.mostrar');
+  if (mostrar){ ev.preventDefault(); mostrar.remove(); refrescarEstado(); return; }
+});
+
+/* ------------------------- AÑADIR COMANDOS ------------------------- */
+function addMostrar(){
+  counter++;
+  const div = document.createElement('div');
+  div.id = 'm' + counter;
+  div.className = 'mostrar';
+  div.draggable = true;
+  div.innerHTML = 'MOSTRAR <span class="hueco"></span>';
+  const hueco = div.querySelector('.hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  div.addEventListener('dragstart', dragstartHandler);
+  div.addEventListener('dragend', dragendHandler);
+  document.getElementById('div1').appendChild(div);
+  refrescarEstado();
+  return div;
+}
+
+function addConcatenar(){
+  let mostrar = document.querySelector('#div1 > .mostrar:last-of-type');
+  if (!mostrar) mostrar = addMostrar();
+  const hueco = mostrar.querySelector('.hueco');
+  if (!hueco) return;
+
+  counter++;
+  const concat = document.createElement('div');
+  concat.id = 'c' + counter;
+  concat.className = 'concatenar';
+  const st1 = 'st' + (++counter);
+  const st2 = 'st' + (++counter);
+  concat.innerHTML = `
+    <span class="tipo-concat">concatenar</span>
+    <span class="concat-hueco">
+      <div id="${st1}" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">Hola </span>
+        <span class="agarre" draggable="true">⋮⋮</span>
+      </div>
+      <div id="${st2}" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">mundo</span>
+        <span class="agarre" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+    <span class="agarre-concat" draggable="true">⋮⋮</span>
+  `;
+  const concatHueco = concat.querySelector('.concat-hueco');
+  concatHueco.addEventListener('drop', dropHandler);
+  concatHueco.addEventListener('dragover', dragoverHandler);
+  concat.querySelectorAll('.texto').forEach(t => {
+    t.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    t.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+  });
+  concat.querySelector('.agarre-concat').addEventListener('dragstart', dragstartHandler);
+  hueco.appendChild(concat);
+  refrescarEstado();
+  return concat;
+}
+
+function addString(){
+  let concat = document.querySelector('.concatenar');
+  if (!concat) concat = addConcatenar();
+  else {
+    const todos = document.querySelectorAll('.concatenar');
+    concat = todos[todos.length - 1];
+  }
+  if (!concat) return;
+  const concatHueco = concat.querySelector('.concat-hueco');
+  if (!concatHueco) return;
+
+  counter++;
+  const st = document.createElement('div');
+  st.id = 'st' + counter;
+  st.className = 'texto';
+  st.dataset.type = 'string';
+  st.innerHTML = `
+    <span class="tipo">string</span>
+    <span class="texto-contenido" contenteditable="true">nuevo</span>
+    <span class="agarre" draggable="true">⋮⋮</span>
+  `;
+  st.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  st.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+  concatHueco.appendChild(st);
+  refrescarEstado();
+  return st;
+}
+
+function addVariable(){
+  counter++;
+  const v = document.createElement('div');
+  v.id = 'v' + counter;
+  v.className = 'variable';
+  v.draggable = true;
+  const stId = 'st' + (++counter);
+  v.innerHTML = `
+    <span class="tipo-var">variable</span>
+    <span class="var-nombre" contenteditable="true">x</span>
+    <span class="var-igual">=</span>
+    <span class="var-hueco">
+      <div id="${stId}" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">valor</span>
+        <span class="agarre" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = v.querySelector('.var-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  v.addEventListener('dragstart', dragstartHandler);
+  v.addEventListener('dragend', dragendHandler);
+  const st = hueco.querySelector('.texto');
+  st.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  st.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+  v.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(v);
+  refrescarEstado();
+  return v;
+}
+
+function addVarget(){
+  let concatHueco = null;
+  const concats = document.querySelectorAll('.concatenar');
+  if (concats.length > 0){
+    concatHueco = concats[concats.length - 1].querySelector('.concat-hueco');
+  } else {
+    const concat = addConcatenar();
+    if (concat) concatHueco = concat.querySelector('.concat-hueco');
+  }
+  if (!concatHueco) return;
+
+  counter++;
+  const vg = document.createElement('div');
+  vg.id = 'vg' + counter;
+  vg.className = 'varget';
+  vg.draggable = true;
+  vg.innerHTML = `
+    <span class="tipo-varget">var</span>
+    <span class="var-nombre-ref" contenteditable="true">x</span>
+    <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+  `;
+  vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  concatHueco.appendChild(vg);
+  refrescarEstado();
+  return vg;
+}
+
+function addSuma(){
+  counter++;
+  const s = document.createElement('div');
+  s.id = 'sum' + counter;
+  s.className = 'sumavar';
+  s.draggable = true;
+  const vgId = 'vg' + (++counter);
+  s.innerHTML = `
+    <span class="tipo-sum">suma</span>
+    <span class="var-nombre" contenteditable="true">total</span>
+    <span class="var-igual">=</span>
+    <span class="suma-hueco">
+      <div id="${vgId}" class="varget" draggable="true">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">x</span>
+        <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = s.querySelector('.suma-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  s.addEventListener('dragstart', dragstartHandler);
+  s.addEventListener('dragend', dragendHandler);
+  s.querySelectorAll('.varget').forEach(vg => {
+    vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  });
+  s.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(s);
+  refrescarEstado();
+  return s;
+}
+
+function addMultiplicar(){
+  counter++;
+  const m = document.createElement('div');
+  m.id = 'mul' + counter;
+  m.className = 'multivar';
+  m.draggable = true;
+  const vgId = 'vg' + (++counter);
+  m.innerHTML = `
+    <span class="tipo-mult">multiplicar</span>
+    <span class="var-nombre" contenteditable="true">producto</span>
+    <span class="var-igual">=</span>
+    <span class="multi-hueco">
+      <div id="${vgId}" class="varget" draggable="true">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">x</span>
+        <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = m.querySelector('.multi-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  m.addEventListener('dragstart', dragstartHandler);
+  m.addEventListener('dragend', dragendHandler);
+  m.querySelectorAll('.varget').forEach(vg => {
+    vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  });
+  m.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(m);
+  refrescarEstado();
+  return m;
+}
+
+/* NUEVO: bloque potencia */
+function addPotencia(){
+  counter++;
+  const p = document.createElement('div');
+  p.id = 'pot' + counter;
+  p.className = 'potvar';
+  p.draggable = true;
+  const vgId = 'vg' + (++counter);
+  p.innerHTML = `
+    <span class="tipo-pot">potencia</span>
+    <span class="var-nombre" contenteditable="true">pot</span>
+    <span class="var-igual">=</span>
+    <span class="pot-hueco">
+      <div id="${vgId}" class="varget" draggable="true">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">x</span>
+        <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = p.querySelector('.pot-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  p.addEventListener('dragstart', dragstartHandler);
+  p.addEventListener('dragend', dragendHandler);
+  p.querySelectorAll('.varget').forEach(vg => {
+    vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  });
+  p.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(p);
+  refrescarEstado();
+  return p;
+}
+
+/* --------------------------- EJECUTAR --------------------------- */
+function evaluarHueco(hueco, vars){
+  let resultado = "";
+  hueco.querySelectorAll('.texto, .varget').forEach(el => {
+    if (el.classList.contains('texto')){
+      resultado += textoDe(el);
+    } else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      resultado += (name in vars) ? vars[name] : '[?' + name + ']';
+    }
+  });
+  return resultado;
+}
+
+function evaluarSuma(hueco, vars){
+  let suma = 0;
+  hueco.querySelectorAll('.texto, .varget').forEach(el => {
+    let val = "";
+    if (el.classList.contains('texto')) val = textoDe(el);
+    else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      val = (name in vars) ? vars[name] : "0";
+    }
+    const n = parseFloat(val);
+    if (!isNaN(n)) suma += n;
+  });
+  return suma;
+}
+
+function evaluarMulti(hueco, vars){
+  let prod = 1, hay = false;
+  hueco.querySelectorAll('.texto, .varget').forEach(el => {
+    let val = "";
+    if (el.classList.contains('texto')) val = textoDe(el);
+    else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      val = (name in vars) ? vars[name] : "1";
+    }
+    const n = parseFloat(val);
+    if (!isNaN(n)){ prod *= n; hay = true; }
+  });
+  return hay ? prod : 0;
+}
+
+/* Potencia: left-fold, base^exp^... => ((base^exp)^...) */
+function evaluarPotencia(hueco, vars){
+  const nums = [];
+  hueco.querySelectorAll('.texto, .varget').forEach(el => {
+    let val = "";
+    if (el.classList.contains('texto')) val = textoDe(el);
+    else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      val = (name in vars) ? vars[name] : "0";
+    }
+    const n = parseFloat(val);
+    if (!isNaN(n)) nums.push(n);
+  });
+  if (nums.length === 0) return 0;
+  if (nums.length === 1) return nums[0];
+  let result = nums[0];
+  for (let i = 1; i < nums.length; i++){
+    result = Math.pow(result, nums[i]);
+  }
+  return result;
+}
+
+function ejecutar(){
+  const pantalla = document.getElementById("pantalla");
+  pantalla.innerHTML = "";
+  const vars = {};
+  const lineas = [];
+
+  document.querySelectorAll("#div1 > .variable, #div1 > .sumavar, #div1 > .multivar, #div1 > .potvar, #div1 > .mostrar").forEach(el => {
+    if (el.classList.contains('variable')){
+      const name = nombreVarDe(el);
+      const hueco = el.querySelector('.var-hueco');
+      if (!name || !hueco) return;
+      vars[name] = evaluarHueco(hueco, vars);
+    } else if (el.classList.contains('sumavar')){
+      const name = nombreVarDe(el);
+      const hueco = el.querySelector('.suma-hueco');
+      if (!name || !hueco) return;
+      vars[name] = String(evaluarSuma(hueco, vars));
+    } else if (el.classList.contains('multivar')){
+      const name = nombreVarDe(el);
+      const hueco = el.querySelector('.multi-hueco');
+      if (!name || !hueco) return;
+      vars[name] = String(evaluarMulti(hueco, vars));
+    } else if (el.classList.contains('potvar')){
+      const name = nombreVarDe(el);
+      const hueco = el.querySelector('.pot-hueco');
+      if (!name || !hueco) return;
+      vars[name] = String(evaluarPotencia(hueco, vars));
+    } else if (el.classList.contains('mostrar')){
+      const hueco = el.querySelector('.hueco');
+      if (!hueco) return;
+      const r = evaluarHueco(hueco, vars);
+      if (esStringValido(r)) lineas.push(r);
+    }
+  });
+
+  if (lineas.length === 0){
+    pantalla.textContent = "(no hay nada que mostrar)";
+    return;
+  }
+  lineas.forEach((linea, i) => {
+    if (i > 0) pantalla.appendChild(document.createElement("br"));
+    pantalla.appendChild(document.createTextNode(linea));
+  });
+}
+
+document.addEventListener("input", ev => {
+  const editable = ev.target.closest && ev.target.closest('.texto-contenido, .var-nombre, .var-nombre-ref');
+  if (!editable) return;
+  refrescarEstado();
+});
+
+document.addEventListener("mousedown", ev => {
+  const editable = ev.target.closest && ev.target.closest('.texto-contenido, .var-nombre, .var-nombre-ref');
+  if (!editable) return;
+  const disabled = [];
+  let el = editable;
+  while (el){
+    if (el.draggable){
+      el.draggable = false;
+      disabled.push(el);
+    }
+    el = el.parentElement;
+  }
+  const reenable = () => {
+    disabled.forEach(e => e.draggable = true);
+    document.removeEventListener('mouseup', reenable);
+  };
+  document.addEventListener('mouseup', reenable);
+});
+
+document.addEventListener("mousedown", ev => {
+  if (ev.target !== document.getElementById('div1')) return;
+  const rect = ev.target.getBoundingClientRect();
+  const enEsquina = (ev.clientX > rect.right - 18) && (ev.clientY > rect.bottom - 18);
+  if (enEsquina){
+    ev.target.classList.add('resizing');
+    const end = () => {
+      ev.target.classList.remove('resizing');
+      document.removeEventListener('mouseup', end);
+    };
+    document.addEventListener('mouseup', end);
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".mostrar, .variable, .sumavar, .multivar, .potvar").forEach(m => m.draggable = true);
+  document.querySelectorAll('.mostrar, .concatenar, .texto, .variable, .varget, .sumavar, .multivar, .potvar').forEach(el => {
+    if (!el.title) el.title = "Click derecho: borrar";
+  });
+  refrescarEstado();
+});
+</script>
+</head>
+<body>
+
+<h1>Drag and Drop API — Variables, Suma, Multiplicación y Potencia</h1>
+
+<p>Usa los botones para añadir comandos. Las <b>variables</b> (azul) se declaran con <code>variable nombre = valor</code>.
+La <b>referencia</b> (morada) <code>var nombre</code> lee el valor de la variable.
+La <b>suma</b> (turquesa) suma todas las vars de su hueco.
+La <b>multiplicación</b> (magenta) multiplica todas las vars de su hueco.
+La <b>potencia</b> (lima) eleva la primera var a la segunda, luego a la tercera, etc. (left-fold: <code>((a^b)^c)</code>).
+<b>Click derecho</b> borra cualquier bloque. El recuadro gris es <b>redimensionable</b>.</p>
+
+<div id="toolbar">
+  <button class="add-btn" onclick="addMostrar()">+ MOSTRAR</button>
+  <button class="add-btn" onclick="addConcatenar()">+ CONCATENAR</button>
+  <button class="add-btn" onclick="addString()">+ STRING</button>
+  <button class="add-btn" onclick="addVariable()">+ VARIABLE</button>
+  <button class="add-btn" onclick="addVarget()">+ REF VAR</button>
+  <button class="add-btn" onclick="addSuma()">+ SUMA</button>
+  <button class="add-btn" onclick="addMultiplicar()">+ MULTIPLICAR</button>
+  <button class="add-btn" onclick="addPotencia()">+ POTENCIA</button>
+  <button id="btnEjecutar" onclick="ejecutar()">▶ EJECUTAR</button>
+</div>
+
+<h3>Recuadro (zona de script) — redimensionable:</h3>
+<div id="div1" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+
+  <div id="var1" class="variable" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    <span class="tipo-var">variable</span>
+    <span class="var-nombre" contenteditable="true">a</span>
+    <span class="var-igual">=</span>
+    <span class="var-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="st100" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">3</span>
+        <span class="agarre" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="var2" class="variable" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    <span class="tipo-var">variable</span>
+    <span class="var-nombre" contenteditable="true">b</span>
+    <span class="var-igual">=</span>
+    <span class="var-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="st102" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">4</span>
+        <span class="agarre" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="sum1" class="sumavar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    <span class="tipo-sum">suma</span>
+    <span class="var-nombre" contenteditable="true">total</span>
+    <span class="var-igual">=</span>
+    <span class="suma-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="vg100" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">a</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+      <div id="vg101" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">b</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="mul1" class="multivar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    <span class="tipo-mult">multiplicar</span>
+    <span class="var-nombre" contenteditable="true">producto</span>
+    <span class="var-igual">=</span>
+    <span class="multi-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="vg200" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">a</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+      <div id="vg201" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">b</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="pot1" class="potvar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    <span class="tipo-pot">potencia</span>
+    <span class="var-nombre" contenteditable="true">pot</span>
+    <span class="var-igual">=</span>
+    <span class="pot-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="vg300" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">a</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+      <div id="vg301" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">b</span>
+        <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="m100" class="mostrar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    MOSTRAR
+    <span class="hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="c100" class="concatenar">
+        <span class="tipo-concat">concatenar</span>
+        <span class="concat-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+          <div id="st103" class="texto" data-type="string">
+            <span class="tipo">string</span>
+            <span class="texto-contenido" contenteditable="true">total = </span>
+            <span class="agarre" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+          <div id="vg102" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+            <span class="tipo-varget">var</span>
+            <span class="var-nombre-ref" contenteditable="true">total</span>
+            <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+        </span>
+        <span class="agarre-concat" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="m101" class="mostrar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    MOSTRAR
+    <span class="hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="c101" class="concatenar">
+        <span class="tipo-concat">concatenar</span>
+        <span class="concat-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+          <div id="st104" class="texto" data-type="string">
+            <span class="tipo">string</span>
+            <span class="texto-contenido" contenteditable="true">producto = </span>
+            <span class="agarre" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+          <div id="vg202" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+            <span class="tipo-varget">var</span>
+            <span class="var-nombre-ref" contenteditable="true">producto</span>
+            <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+        </span>
+        <span class="agarre-concat" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+
+  <div id="m102" class="mostrar" draggable="true" ondragstart="dragstartHandler(event)" ondragend="dragendHandler(event)">
+    MOSTRAR
+    <span class="hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+      <div id="c102" class="concatenar">
+        <span class="tipo-concat">concatenar</span>
+        <span class="concat-hueco" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)">
+          <div id="st105" class="texto" data-type="string">
+            <span class="tipo">string</span>
+            <span class="texto-contenido" contenteditable="true">pot = </span>
+            <span class="agarre" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+          <div id="vg302" class="varget" draggable="true" ondragstart="dragstartHandler(event)">
+            <span class="tipo-varget">var</span>
+            <span class="var-nombre-ref" contenteditable="true">pot</span>
+            <span class="agarre agarre-var" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+          </div>
+        </span>
+        <span class="agarre-concat" draggable="true" ondragstart="dragstartHandler(event)">⋮⋮</span>
+      </div>
+    </span>
+  </div>
+</div>
+
+<h3>Pantalla:</h3>
+<div id="pantalla"></div>
+
+</body>
+</html>
