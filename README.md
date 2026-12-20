@@ -1,3 +1,3 @@
-# rasgu-o-2.0
+# rasguño-2.0
 
 Escoja el interprete HTML de HTMLs q vos quieras.
