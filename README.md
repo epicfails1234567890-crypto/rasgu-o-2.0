@@ -1,3 +1,3 @@
 # rasguño-2.0
 
-Escoja el interprete HTML de HTMLs q vos quieras.
+Interprete HTML inspirado de scratch.
