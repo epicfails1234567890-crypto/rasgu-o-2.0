@@ -1,0 +1,2957 @@
+<!DOCTYPE HTML>
+<html>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<style>
+body { min-height: 2000vh; min-width: 2000vw; }
+div{ display:inline-block; }
+#toolbar{
+  display: flex; gap: 8px; margin: 10px 0;
+  align-items: center; flex-wrap: wrap;
+}
+.add-btn{
+  padding: 8px 14px; background: #333; color: white;
+  border: none; border-radius: 4px; font-size: 14px;
+  cursor: pointer; font-family: monospace;
+}
+.add-btn:hover{ background: #555; }
+.add-btn:active{ background: #111; }
+.save-btn{ background: #0066cc; }
+.save-btn:hover{ background: #0088ff; }
+.save-btn:active{ background: #004499; }
+.load-btn{ background: #cc6600; }
+.load-btn:hover{ background: #ff8800; }
+.load-btn:active{ background: #994400; }
+#statusMsg{
+  color: #00aa00; font-size: 12px; font-family: monospace;
+  min-width: 120px;
+}
+
+#div1 {
+  display: block;
+  width: 800px;
+  height: 340px;
+  min-width: 360px;
+  min-height: 140px;
+  max-width: 98vw;
+  max-height: 80vh;
+  border: 4px solid #aaaaaa;
+  overflow: auto;
+  padding: 4px;
+  box-sizing: border-box;
+  background: white;
+  resize: both;
+}
+#div1::-webkit-resizer{
+  background: linear-gradient(135deg, transparent 50%, #00aa00 50%);
+}
+#div1.drag-activo{
+  background: #f0fff0; border-color: #00aa00;
+  box-shadow: 0 0 10px rgba(0,170,0,0.35) inset;
+}
+#div1:empty::before{
+  content: "Usa los botones para añadir comandos (arrastra la esquina para redimensionar)";
+  color: #999; font-size: 12px;
+  display: block; padding: 10px; text-align: center;
+}
+
+/* ===== PANELES FLOTANTES ===== */
+.floating-panel{
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: #fff5f8;
+  border: 3px solid #cc3355;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  z-index: 9990;
+  resize: both;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.floating-panel.activo{
+  border-color: #ff2244;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+.comando-flotante{
+  width: max-content;
+  min-width: 220px;
+  max-width: min(520px, 92vw);
+  max-height: 65vh;
+}
+.comando-flotante .floating-body{ overflow: visible; }
+.funcion-panel{
+  width: 440px;
+  max-width: 92vw;
+  max-height: 70vh;
+}
+.script-panel{
+  left: 24px; top: 150px;
+  width: 850px; height: 470px;
+  max-width: 96vw; max-height: 82vh;
+  min-width: 390px; min-height: 220px;
+}
+.script-panel .floating-body{ min-height:0; padding:8px; overflow:hidden; }
+.script-panel #div1{ width:100%; height:100%; max-width:none; max-height:none; min-width:0; min-height:0; resize:both; }
+#paletaPanel{
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 250px;
+  max-width: 92vw;
+  max-height: 55vh;
+  z-index: 9995;
+}
+.floating-header{
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  background: #ff6680; color: white;
+  padding: 8px 12px;
+  font-size: 14px; font-weight: bold;
+  cursor: move; user-select: none;
+  border-bottom: 2px solid #cc3355;
+  flex-shrink: 0;
+}
+.floating-header .panel-hint{
+  font-size: 11px; font-weight: normal; opacity: 0.95;
+}
+.panel-btn{
+  background: #fff; color: #cc3355;
+  border: none; border-radius: 6px;
+  padding: 4px 8px; font-size: 12px; font-weight: bold;
+  cursor: pointer; font-family: monospace;
+  flex-shrink: 0;
+}
+.panel-btn:hover{ background: #ffe0e8; }
+.panel-btn:active{ background: #ffc4d2; }
+.floating-body{
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 60px;
+  box-sizing: border-box;
+  background: #fff5f8;
+}
+.floating-panel.drag-activo .floating-body{
+  background: #fff0f5;
+  box-shadow: 0 0 10px rgba(204,51,85,0.35) inset;
+}
+
+.paleta-vacio{
+  color: #cc7799; font-size: 12px; font-family: monospace;
+  padding: 8px; text-align: center;
+}
+.paleta-llamar{
+  display: flex; align-items: center; gap: 6px;
+  background: #ff6680; color: white;
+  border: 3px solid #cc3355;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px; font-family: monospace;
+  cursor: grab; user-select: none;
+  box-sizing: border-box;
+  word-break: break-word;
+}
+.paleta-llamar:active{ cursor: grabbing; }
+.paleta-llamar:hover{ background: #ff7a92; }
+.paleta-llamar::before{ content: "▶"; font-size: 10px; opacity: 0.9; }
+
+.mostrar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #00ff00;
+  background-color:#008800; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.mostrar:active{ cursor: grabbing; }
+.mostrar.dragging{ opacity: 0.4; }
+#div1.drag-activo .mostrar{ border-color: #66ff66; }
+.hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #004400; border: 2px dashed white;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.mostrar.string-ok .hueco{
+  background: #00aa00; border-color: #ccffcc;
+}
+
+.texto{
+  display: inline-flex; align-items: center;
+  border: 2px solid black; height: 24px;
+  overflow: hidden; max-width: 100%;
+  flex-shrink: 1; background: #ffcc00;
+}
+.tipo{
+  background: #006600; color: white; font-size: 10px;
+  padding: 0 4px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid black;
+  user-select: none; flex-shrink: 0;
+}
+.texto-contenido{
+  padding: 0 6px; min-width: 50px; line-height: 20px;
+  outline: none; cursor: text; color: black;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.texto-contenido:focus{ background: #fff3a0; }
+.agarre{
+  width: 22px; height: 24px;
+  background: #d9a800; border-left: 2px solid black;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab; font-size: 12px;
+  user-select: none; flex-shrink: 0;
+}
+.agarre:active{ cursor: grabbing; background: #b58a00; }
+.texto.no-string{
+  background: #ffd6d6 !important; border-color: #cc0000 !important;
+}
+.texto.no-string .tipo{ background: #cc0000 !important; }
+
+.piconst{
+  display: inline-flex; align-items: center;
+  border: 2px solid #ddaa00; height: 24px;
+  overflow: hidden; max-width: 100%;
+  flex-shrink: 1; background: #443300;
+}
+.tipo-pi{
+  background: #ddaa00; color: #221100; font-size: 11px;
+  padding: 0 5px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid #221100;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.pi-valor{
+  padding: 0 6px; line-height: 20px; color: #ffeebb;
+  white-space: nowrap; font-style: italic; font-size: 12px;
+}
+.agarre-pi{
+  background: #aa7700 !important;
+  border-left: 2px solid #221100 !important;
+  color: #221100;
+}
+.agarre-pi:active{ background: #886600 !important; }
+
+.variable{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #0088ff;
+  background: #004488; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.variable:active{ cursor: grabbing; }
+.variable.dragging{ opacity: 0.4; }
+#div1.drag-activo .variable{ border-color: #66bbff; }
+.tipo-var{
+  background: #0088ff; color: white; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0;
+}
+.var-nombre{
+  background: #001a44; color: #ffffff;
+  border: 1px solid #0088ff; padding: 2px 6px;
+  min-width: 40px; font-family: monospace;
+  font-size: 13px; outline: none; border-radius: 2px;
+  cursor: text; user-select: none;
+}
+.var-nombre:focus{ background: #002a66; border-color: #66bbff; }
+.var-igual{ color: #aaddff; font-weight: bold; user-select: none; }
+.var-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #002244; border: 2px dashed #66aaff;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.variable.string-ok{ border-color: #00aa00; }
+.variable.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.variable.no-string .tipo-var{ background: #cc0000 !important; }
+
+/* ====== LEER (input) ====== */
+.leervar{
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  border: 4px solid #aa00aa;
+  background: #550055; color: white;
+  padding: 4px 6px; display: flex; align-items: center;
+  gap: 6px; box-sizing: border-box; font-size: 14px;
+  cursor: grab;
+}
+.leervar:active{ cursor: grabbing; }
+.leervar.dragging{ opacity: 0.4; }
+#div1.drag-activo .leervar{ border-color: #ff66ff; }
+.tipo-leer{
+  background: #aa00aa; color: white; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.leer-hueco{
+  display: inline-flex; align-items: center;
+  min-width: 120px; min-height: 28px;
+  background: #2a002a; border: 2px dashed #ff66ff;
+  padding: 2px; box-sizing: border-box;
+  flex: 1; gap: 4px; flex-wrap: wrap;
+  overflow: hidden;
+}
+.leervar.string-ok{ border-color: #00aa00; }
+.leervar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.leervar.no-string .tipo-leer{ background: #cc0000 !important; }
+.leervar .var-nombre{
+  background: #220022; border-color: #aa00aa;
+}
+.leervar .var-nombre:focus{ background: #330033; border-color: #ff66ff; }
+
+/* ===== BLOQUE CONDICIONAL IF ===== */
+.if-bloque{
+  display:flex; flex-direction:column; width:100%; max-width:100%;
+  box-sizing:border-box; border:4px solid #d99a00; border-radius:14px 14px 8px 8px;
+  background:#fff0a8; color:#382600; overflow:hidden; cursor:grab;
+}
+.if-bloque:active{cursor:grabbing;}
+.if-bloque.dragging{opacity:.4;}
+.if-cabecera{
+  display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+  padding:7px 10px; background:#ffbf24; color:#382600;
+  font-weight:bold; font-family:monospace; min-height:34px;
+}
+.if-cabecera .if-campo{
+  display:inline-block; min-width:38px; max-width:140px; padding:2px 6px;
+  border:1px solid #9a6900; border-radius:5px; background:#fff8d8;
+  outline:none; color:#382600; cursor:text; font-weight:normal;
+}
+.argumento-hueco{
+  display:inline-flex; align-items:center; min-width:70px; min-height:28px;
+  max-width:180px; padding:2px; border:1px dashed #9a6900;
+  border-radius:5px; background:#fff8d8; box-sizing:border-box;
+}
+.argumento-hueco:empty::before{
+  content:"texto o var"; color:#987326; font-size:10px; font-weight:normal;
+}
+.argumento-hueco .texto,.argumento-hueco .varget{max-width:100%}
+.if-operador{border:1px solid #9a6900; border-radius:4px; background:#fff8d8; color:#382600; padding:2px; font-weight:bold;}
+.if-cuerpo{
+  display:flex; flex-direction:column; gap:4px; min-height:54px;
+  margin-left:18px; padding:7px; background:#fff8d8;
+  border-left:5px solid #e6a400; box-sizing:border-box;
+}
+.if-cuerpo:empty::before{
+  content:"Arrastra aquí los comandos que se ejecutarán si se cumple la condición";
+  color:#987326; font:11px monospace; padding:4px;
+}
+.if-pie{height:9px; width:45px; background:#ffbf24; border-radius:0 0 0 8px;}
+.if-bloque.no-string .if-cabecera{background:#e79b9b;}
+.if-bloque.drag-activo .if-cuerpo{background:#fff1b8;}
+
+/* ===== BLOQUE MIENTRAS (while) ===== */
+.while-bloque{
+  display:flex; flex-direction:column; width:100%; max-width:100%;
+  box-sizing:border-box; border:4px solid #8a5cff; border-radius:14px 14px 8px 8px;
+  background:#e6dcff; color:#1a0d3d; overflow:hidden; cursor:grab;
+}
+.while-bloque:active{cursor:grabbing;}
+.while-bloque.dragging{opacity:.4;}
+.while-cabecera{
+  display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+  padding:7px 10px; background:#a98bff; color:#1a0d3d;
+  font-weight:bold; font-family:monospace; min-height:34px;
+}
+.while-cabecera .while-campo{
+  display:inline-block; min-width:38px; max-width:140px; padding:2px 6px;
+  border:1px solid #5a3bb0; border-radius:5px; background:#f5f0ff;
+  outline:none; color:#1a0d3d; cursor:text; font-weight:normal;
+}
+.while-bloque .argumento-hueco{
+  border-color:#5a3bb0; background:#f5f0ff;
+}
+.while-bloque .argumento-hueco:empty::before{color:#7a63b8;}
+.while-operador{border:1px solid #5a3bb0; border-radius:4px; background:#f5f0ff; color:#1a0d3d; padding:2px; font-weight:bold;}
+.while-cuerpo{
+  display:flex; flex-direction:column; gap:4px; min-height:54px;
+  margin-left:18px; padding:7px; background:#f2edff;
+  border-left:5px solid #8a5cff; box-sizing:border-box;
+}
+.while-cuerpo:empty::before{
+  content:"Arrastra aquí los comandos que se repetirán mientras se cumpla la condición";
+  color:#7a63b8; font:11px monospace; padding:4px;
+}
+.while-pie{height:9px; width:45px; background:#a98bff; border-radius:0 0 0 8px;}
+.while-bloque.no-string .while-cabecera{background:#e79b9b;}
+.while-bloque.drag-activo .while-cuerpo{background:#e8e0ff;}
+
+/* ===== BLOQUE CONTAR (for) ===== */
+.contar-bloque{
+  display:flex; flex-direction:column; width:100%; max-width:100%;
+  box-sizing:border-box; border:4px solid #d9641a; border-radius:14px 14px 8px 8px;
+  background:#ffe8d6; color:#3d1a00; overflow:hidden; cursor:grab;
+}
+.contar-bloque:active{cursor:grabbing;}
+.contar-bloque.dragging{opacity:.4;}
+.contar-cabecera{
+  display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+  padding:7px 10px; background:#ff8a3d; color:#3d1a00;
+  font-weight:bold; font-family:monospace; min-height:34px;
+}
+.contar-bloque .argumento-hueco{
+  border-color:#a84a12; background:#fff3e8;
+}
+.contar-bloque .argumento-hueco:empty::before{color:#b86a3a;}
+.contar-bloque .contar-variable:empty::before{content:"variable";}
+.contar-bloque .contar-desde:empty::before{content:"inicio";}
+.contar-bloque .contar-hasta:empty::before{content:"fin";}
+.contar-cuerpo{
+  display:flex; flex-direction:column; gap:4px; min-height:54px;
+  margin-left:18px; padding:7px; background:#fff3e8;
+  border-left:5px solid #d9641a; box-sizing:border-box;
+}
+.contar-cuerpo:empty::before{
+  content:"Arrastra aquí los comandos que se repetirán en cada conteo";
+  color:#b86a3a; font:11px monospace; padding:4px;
+}
+.contar-pie{height:9px; width:45px; background:#ff8a3d; border-radius:0 0 0 8px;}
+.contar-bloque.no-string .contar-cabecera{background:#e79b9b;}
+.contar-bloque.drag-activo .contar-cuerpo{background:#ffe0c8;}
+
+/* ===== BLOQUE REPETIR ===== */
+.repeat-bloque{
+  display:flex; flex-direction:column; width:100%; max-width:100%;
+  box-sizing:border-box; border:4px solid #168a68; border-radius:14px 14px 8px 8px;
+  background:#c9ffe9; color:#073d2e; overflow:hidden; cursor:grab;
+}
+.repeat-bloque:active{cursor:grabbing;}
+.repeat-bloque.dragging{opacity:.4;}
+.repeat-cabecera{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 10px;background:#39c99a;color:#073d2e;font-weight:bold;font-family:monospace;min-height:34px;}
+.repeat-campo{display:inline-flex;align-items:center;min-width:70px;max-width:180px;min-height:28px;padding:2px;border:1px dashed #168a68;border-radius:5px;background:#effff8;box-sizing:border-box;font-weight:normal;}
+.repeat-campo:empty::before{content:"texto o var";color:#397b65;font-size:10px;}
+.repeat-campo .texto,.repeat-campo .varget{max-width:100%}
+.repeat-cuerpo{display:flex;flex-direction:column;gap:4px;min-height:54px;margin-left:18px;padding:7px;background:#eafff5;border-left:5px solid #168a68;box-sizing:border-box;}
+.repeat-cuerpo:empty::before{content:"Arrastra aquí los comandos que se repetirán";color:#397b65;font:11px monospace;padding:4px;}
+.repeat-pie{height:9px;width:45px;background:#39c99a;border-radius:0 0 0 8px;}
+.repeat-bloque.drag-activo .repeat-cuerpo{background:#d5ffeb;}
+.repeat-bloque.no-string .repeat-cabecera{background:#a64b62;}
+
+/* ===== FUNCIONES ===== */
+.definir{
+  display: block;
+  width: 100%; max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+.def-hat{
+  display: flex; align-items: center; gap: 8px;
+  background: #ff6680; color: white;
+  border: 4px solid #cc3355;
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 8px 12px;
+  font-size: 14px; font-weight: bold;
+  cursor: grab; user-select: none;
+  box-sizing: border-box;
+}
+.def-hat:active{ cursor: grabbing; }
+.def-nombre{
+  background: #e04d6d; color: white;
+  border: 1px solid #a82a4c; border-radius: 12px;
+  padding: 2px 12px; min-width: 80px;
+  outline: none; cursor: text; user-select: none;
+  font-family: monospace; font-size: 13px; font-weight: normal;
+  display: inline-block;
+}
+.def-nombre:focus{ background: #c93a5c; border-color: #ff99aa; }
+.def-cuerpo{
+  display: flex; flex-direction: column; gap: 4px;
+  min-height: 40px;
+  background: #ffe8ee;
+  border-left: 4px solid #cc3355;
+  border-right: 4px solid #cc3355;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.def-cuerpo:empty::before{
+  content: "Arrastra bloques aquí para definir la función";
+  color: #cc7799; font-size: 11px; font-family: monospace;
+  padding: 4px;
+}
+.definir.drag-activo .def-cuerpo{ background: #fff2f6; }
+.def-pie{
+  display: block;
+  height: 12px;
+  width: 180px; max-width: 100%;
+  background: #ff6680;
+  border: 4px solid #cc3355;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  box-sizing: border-box;
+}
+.definir.no-string .def-hat{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.definir.no-string .def-cuerpo{ border-color: #cc0000 !important; }
+.definir.no-string .def-pie{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.definir.dragging{ opacity: 0.4; }
+
+.llamar{
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; max-width: 100%;
+  min-height: 36px;
+  background: #ff6680; color: white;
+  border: 4px solid #cc3355;
+  border-radius: 8px;
+  padding: 4px 10px;
+  box-sizing: border-box;
+  font-size: 14px;
+  cursor: grab; user-select: none;
+}
+.llamar:active{ cursor: grabbing; }
+.llamar.dragging{ opacity: 0.4; }
+.llamar .llamar-nombre{
+  background: #e04d6d; color: white;
+  border: 1px solid #a82a4c; border-radius: 12px;
+  padding: 2px 12px; min-width: 80px;
+  outline: none; cursor: text; user-select: none;
+  font-family: monospace; font-size: 13px;
+  display: inline-block;
+}
+.llamar .llamar-nombre:focus{ background: #c93a5c; border-color: #ff99aa; }
+.llamar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.llamar.no-string .llamar-nombre{ background: #880000 !important; border-color: #cc0000 !important; }
+#div1.drag-activo .llamar{ border-color: #ff99aa; }
+
+.varget{
+  display: inline-flex; align-items: center;
+  border: 2px solid black; height: 24px;
+  overflow: hidden; max-width: 100%;
+  flex-shrink: 1; background: #cc88ff;
+}
+.tipo-varget{
+  background: #6600aa; color: white; font-size: 10px;
+  padding: 0 4px; height: 100%; display: flex;
+  align-items: center; border-right: 2px solid black;
+  user-select: none; flex-shrink: 0;
+}
+.var-nombre-ref{
+  padding: 0 6px; min-width: 40px; line-height: 20px;
+  outline: none; cursor: text; color: black;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.var-nombre-ref:focus{ background: #e0c0ff; }
+.agarre-var{
+  background: #6600aa !important;
+  border-left: 2px solid black !important;
+  color: white;
+}
+.agarre-var:active{ background: #440077 !important; }
+.varget.no-string{
+  background: #ffd6d6 !important; border-color: #cc0000 !important;
+}
+.varget.no-string .tipo-varget{ background: #cc0000 !important; }
+
+/* SUMA */
+.sumavar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #00cc99; background: #006655; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.sumavar:active{ cursor: grabbing; }
+.sumavar.dragging{ opacity: 0.4; }
+#div1.drag-activo .sumavar{ border-color: #66ffdd; }
+.tipo-sum{
+  background: #00cc99; color: #003322; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.suma-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #003322; border: 2px dashed #00cc99;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.sumavar.string-ok{ border-color: #00aa00; }
+.sumavar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.sumavar.no-string .tipo-sum{ background: #cc0000 !important; }
+
+/* MULTIPLICAR */
+.multivar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #ff66cc; background: #660044; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.multivar:active{ cursor: grabbing; }
+.multivar.dragging{ opacity: 0.4; }
+#div1.drag-activo .multivar{ border-color: #ffaadd; }
+.tipo-mult{
+  background: #ff66cc; color: #330022; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.multi-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #330022; border: 2px dashed #ff66cc;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.multivar.string-ok{ border-color: #00aa00; }
+.multivar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.multivar.no-string .tipo-mult{ background: #cc0000 !important; }
+
+/* POTENCIA */
+.potvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #99ff00; background: #445500; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.potvar:active{ cursor: grabbing; }
+.potvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .potvar{ border-color: #ccff66; }
+.tipo-pot{
+  background: #99ff00; color: #223300; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.pot-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #334400; border: 2px dashed #99ff00;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.potvar.string-ok{ border-color: #00aa00; }
+.potvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.potvar.no-string .tipo-pot{ background: #cc0000 !important; }
+
+/* DIVISIÓN */
+.divvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #ff9933; background: #663300; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.divvar:active{ cursor: grabbing; }
+.divvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .divvar{ border-color: #ffcc66; }
+.tipo-divi{
+  background: #ff9933; color: #331a00; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.divi-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #331a00; border: 2px dashed #ff9933;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.divvar.string-ok{ border-color: #00aa00; }
+.divvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.divvar.no-string .tipo-divi{ background: #cc0000 !important; }
+
+/* RESTO */
+.modvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #00ffff; background: #005566; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.modvar:active{ cursor: grabbing; }
+.modvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .modvar{ border-color: #66ffff; }
+.tipo-mod{
+  background: #00ffff; color: #002233; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.mod-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #002233; border: 2px dashed #00ffff;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.modvar.string-ok{ border-color: #00aa00; }
+.modvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.modvar.no-string .tipo-mod{ background: #cc0000 !important; }
+
+/* ENTERO */
+.entvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #cc4477; background: #441128; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.entvar:active{ cursor: grabbing; }
+.entvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .entvar{ border-color: #ff88aa; }
+.tipo-ent{
+  background: #cc4477; color: #fff0f5; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.ent-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #2a0a18; border: 2px dashed #cc4477;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.entvar.string-ok{ border-color: #00aa00; }
+.entvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.entvar.no-string .tipo-ent{ background: #cc0000 !important; }
+
+/* LOG10 */
+.logvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #aa66ff; background: #221133; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.logvar:active{ cursor: grabbing; }
+.logvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .logvar{ border-color: #cc99ff; }
+.tipo-log{
+  background: #aa66ff; color: #150722; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.log-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #150722; border: 2px dashed #aa66ff;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.logvar.string-ok{ border-color: #00aa00; }
+.logvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.logvar.no-string .tipo-log{ background: #cc0000 !important; }
+
+/* SENO */
+.senvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #2255dd; background: #001a66; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.senvar:active{ cursor: grabbing; }
+.senvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .senvar{ border-color: #6688ff; }
+.tipo-sen{
+  background: #2255dd; color: #eef2ff; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.sen-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #001a66; border: 2px dashed #2255dd;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.senvar.string-ok{ border-color: #00aa00; }
+.senvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.senvar.no-string .tipo-sen{ background: #cc0000 !important; }
+
+/* COSENO */
+.cosvar{
+  width: 100%; max-width: 100%; min-height: 36px;
+  border: 4px solid #dd2255; background: #66001a; color: white;
+  padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; font-size: 14px; cursor: grab;
+}
+.cosvar:active{ cursor: grabbing; }
+.cosvar.dragging{ opacity: 0.4; }
+#div1.drag-activo .cosvar{ border-color: #ff6688; }
+.tipo-cos{
+  background: #dd2255; color: #fff0f3; font-size: 10px;
+  padding: 2px 6px; border-radius: 2px;
+  user-select: none; flex-shrink: 0; font-weight: bold;
+}
+.cos-hueco{
+  display: inline-flex; align-items: center; min-width: 120px; min-height: 28px;
+  background: #66001a; border: 2px dashed #dd2255;
+  padding: 2px; box-sizing: border-box; flex: 1;
+  gap: 4px; flex-wrap: wrap; overflow: hidden;
+}
+.cosvar.string-ok{ border-color: #00aa00; }
+.cosvar.no-string{ background: #aa0000 !important; border-color: #cc0000 !important; }
+.cosvar.no-string .tipo-cos{ background: #cc0000 !important; }
+
+/* Iman estilo Scratch */
+.drop-stack.iman-activo{
+  outline: 3px dashed #00aaff;
+  outline-offset: 3px;
+  background-color: rgba(0,170,255,.08);
+}
+.def-cuerpo.iman-activo{
+  background: #e5f7ff !important;
+  box-shadow: inset 0 0 0 3px #33bbff;
+}
+#div1.iman-activo{
+  border-color: #0099ff;
+  box-shadow: inset 0 0 0 3px rgba(0,153,255,.25);
+}
+.definir.dragging{ opacity:.55; }
+
+@keyframes sacudir{
+  0%,100%{ transform: translateX(0); }
+  25%{ transform: translateX(-5px); }
+  75%{ transform: translateX(5px); }
+}
+.rechazo{ animation: sacudir .3s; }
+
+.mostrar, .texto, .piconst, .variable, .leervar, .varget,
+.sumavar, .multivar, .potvar, .divvar, .modvar, .entvar, .logvar,
+.senvar, .cosvar, .definir, .llamar{ position: relative; }
+.mostrar:hover,
+.texto:hover,
+.piconst:hover,
+.variable:hover,
+.leervar:hover,
+.varget:hover,
+.sumavar:hover,
+.multivar:hover,
+.potvar:hover,
+.divvar:hover,
+.modvar:hover,
+.entvar:hover,
+.logvar:hover,
+.senvar:hover,
+.cosvar:hover,
+.def-hat:hover,
+.llamar:hover{
+  outline: 1px dotted rgba(255,0,0,0.6);
+  outline-offset: 1px;
+}
+
+#btnEjecutar{
+  padding: 10px 20px; background: #00aa00; color: white;
+  border: none; font-size: 18px; cursor: pointer; margin: 10px 0;
+}
+#pantalla{
+  display: block; width: 350px; min-height: 100px;
+  border: 4px solid black; background: white;
+  padding: 10px; font-family: monospace; font-size: 18px;
+  white-space: pre-line;
+}
+
+/* =================== NEON ARCADE THEME =================== */
+:root {color-scheme:dark;--ink:#e9f4ff;--cyan:#00f3ff;--pink:#ff3dd1;--violet:#a16bff;--lime:#65ffb4;--panel:#11162d;}
+html{scrollbar-color:#6943bc #090d1d}
+body{margin:0;padding:18px 22px;box-sizing:border-box;font-family:system-ui,'Segoe UI',sans-serif;color:var(--ink);background-color:#06091b;background-image:radial-gradient(ellipse at 12% 3%,#6b1b8a58 0%,transparent 38%),radial-gradient(ellipse at 70% 16%,#034b7560 0%,transparent 41%),linear-gradient(#20baff0b 1px,transparent 1px),linear-gradient(90deg,#20baff0b 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px;background-attachment:fixed}
+h1{font-weight:900;font-size:clamp(23px,3vw,37px);letter-spacing:.04em;max-width:1050px;background:linear-gradient(95deg,#36f3ff,#b68cff,#ff4cc8);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #28caff66)}
+body>p{max-width:1100px;line-height:1.65;color:#becdeb;background:#10172bdb;border:1px solid #4b6095;border-radius:16px;padding:17px 22px;box-shadow:0 8px 28px #0007}
+body>p b{color:#62f4ff}h3{color:#b58cff;text-transform:uppercase;letter-spacing:.13em;text-shadow:0 0 16px #a56bff88}
+#toolbar{max-width:1120px!important;width:auto!important;padding:16px;background:#101529e8;border:1px solid #7058a7;border-radius:18px;box-shadow:0 0 27px #914efb25;gap:9px}
+.add-btn,.panel-btn{padding:10px 14px;border:1px solid #5b77b4;border-radius:10px;background:linear-gradient(160deg,#202b52,#131a35);color:#e6f5ff;font-size:12px;font-weight:800;letter-spacing:.035em;box-shadow:inset 0 1px #ffffff21,0 4px 9px #0006;transition:transform .15s,box-shadow .15s,border-color .15s}
+.add-btn:hover,.panel-btn:hover{background:linear-gradient(160deg,#303d71,#1c2550);border-color:var(--cyan);box-shadow:0 0 15px #00f3ff55;transform:translateY(-2px)}
+.add-btn:active,.panel-btn:active{transform:scale(.97)}
+.save-btn{background:linear-gradient(135deg,#116f85,#19365a);border-color:#00e5ff}.load-btn{background:linear-gradient(135deg,#814098,#352864);border-color:#ef75ff}
+#toolbar .add-btn[onclick="borrarTodo()"]{background:linear-gradient(135deg,#6e173f,#341a33)!important;border:1px solid #ff478e!important}
+#btnEjecutar{background:linear-gradient(115deg,#00d0c5,#68ff9c);color:#041d25;border:0;border-radius:12px;font-weight:900;letter-spacing:.07em;box-shadow:0 0 22px #0cecc577;transition:transform .15s,filter .15s}
+#btnEjecutar:hover{filter:brightness(1.18);transform:translateY(-2px)}
+#statusMsg{color:#69ffba;font-weight:700}
+.floating-panel{background:#10172b;border:2px solid #8d69ff;border-radius:17px;box-shadow:0 12px 35px #02040cda,0 0 24px #8151ff48}
+.floating-panel.activo{border-color:var(--cyan);box-shadow:0 16px 45px #000c,0 0 30px #00e5ff65}
+.floating-header{background:linear-gradient(110deg,#422483,#132c63 62%,#156579);border-bottom:1px solid #ae8bff;color:#fff;letter-spacing:.06em;text-shadow:0 0 9px #8dccff88}
+.floating-header .panel-hint{color:#c4dfff}
+.floating-body,.floating-panel.drag-activo .floating-body{background:#0e1529}
+#div1,.script-panel #div1{background-color:#0b1123;background-image:radial-gradient(#31446e77 1px,transparent 1px);background-size:20px 20px;border:2px solid #46659d;border-radius:11px;padding:9px;scrollbar-color:#6961aa #0a1021}
+#div1.drag-activo{background-color:#101f35;border-color:var(--cyan);box-shadow:inset 0 0 22px #00e5ff35}
+#div1:empty::before{color:#8eadd0}
+#paletaPanel{border-color:#ff55cd}#paletaBody{background:#17132e}.paleta-vacio{color:#d5b6f2}
+.paleta-llamar{background:#39205e;border-color:#e36aff;border-radius:10px;box-shadow:0 0 10px #d151ff30}
+.paleta-llamar:hover{background:#5c2d81}
+.mostrar,.variable,.leervar,.sumavar,.multivar,.potvar,.divvar,.modvar,.entvar,.logvar,.senvar,.cosvar,.llamar{border-width:2px;border-radius:9px;min-height:40px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 9px #0008;transition:filter .12s,box-shadow .12s}
+.mostrar{border-color:#54ff9b;background:linear-gradient(90deg,#116149,#0d3835)}
+.variable{border-color:#52bcff;background:linear-gradient(90deg,#1c478c,#102c59)}
+.leervar{border-color:#ef73ff;background:linear-gradient(90deg,#603181,#3a1f65)}
+.sumavar{border-color:#25ffbd;background:linear-gradient(90deg,#106e68,#104b55)}
+.multivar{border-color:#ff64cb;background:linear-gradient(90deg,#81315e,#511d51)}
+.potvar{border-color:#c4ff49;background:linear-gradient(90deg,#526b25,#314920)}
+.divvar{border-color:#ffaa54;background:linear-gradient(90deg,#85502e,#583127)}
+.modvar{border-color:#36efff;background:linear-gradient(90deg,#146b80,#104359)}
+.entvar{border-color:#fc769c;background:linear-gradient(90deg,#853657,#51243b)}
+.logvar{border-color:#ba83ff;background:linear-gradient(90deg,#593d88,#322457)}
+.senvar{border-color:#7296ff;background:linear-gradient(90deg,#234d9e,#1c316c)}
+.cosvar{border-color:#ff6c86;background:linear-gradient(90deg,#992d52,#5c213f)}
+.llamar{border-color:#ff67bb;background:linear-gradient(90deg,#852d77,#491f61)}
+.mostrar:hover,.variable:hover,.leervar:hover,.sumavar:hover,.multivar:hover,.potvar:hover,.divvar:hover,.modvar:hover,.entvar:hover,.logvar:hover,.senvar:hover,.cosvar:hover,.llamar:hover{filter:brightness(1.16);box-shadow:0 0 17px #85c3ff44,inset 0 1px #ffffff33;outline:none}
+.tipo,.tipo-var,.tipo-leer,.tipo-sum,.tipo-mult,.tipo-pot,.tipo-divi,.tipo-mod,.tipo-ent,.tipo-log,.tipo-sen,.tipo-cos,.tipo-varget,.tipo-pi{border-radius:5px;font-weight:800;letter-spacing:.02em}
+.var-nombre,.leervar .var-nombre{background:#0b1732;color:#e9f8ff;border:1px solid #7cafff;border-radius:7px}
+.var-igual{color:#c4f9ff}
+.hueco,.var-hueco,.leer-hueco,.suma-hueco,.multi-hueco,.pot-hueco,.divi-hueco,.mod-hueco,.ent-hueco,.log-hueco,.sen-hueco,.cos-hueco{background:#080f23;border-width:1px;border-style:dashed;border-radius:7px;min-height:29px}
+.mostrar.string-ok .hueco{background:#0c362b;border-color:#52ffc1}
+.texto{background:#ffe18a;border-color:#fbb932;border-radius:6px;color:#1c1409}.tipo{background:#9b6c0a;color:#fff;border-color:#59420b}.texto-contenido{color:#211808}.texto-contenido:focus{background:#fff1bc}
+.varget{background:#dec3ff;border-color:#bd80ff;border-radius:6px}.tipo-varget{background:#7434b3;border-color:#432364}.var-nombre-ref{color:#29113b}.var-nombre-ref:focus{background:#f1e2ff}
+.piconst{border-radius:6px;border-color:#ffd066}
+.if-bloque{background:#261c38;border:2px solid #ffc45c;box-shadow:0 0 15px #ffa82c39;border-radius:13px;color:#fff3d6}
+.if-cabecera{background:linear-gradient(90deg,#8e4c1b,#5a326d);color:#fff3d6}
+.if-cabecera .if-campo,.if-operador{background:#1e1933;color:#fff3d6;border:1px solid #dfac68;border-radius:7px}
+.argumento-hueco{background:#11172b;border-color:#dfac68}
+.argumento-hueco:empty::before{color:#d8b77d}
+.if-cuerpo{background:#19172e;border-color:#ffb94b}.if-pie{background:#b87730}
+.while-bloque{background:#1d1838;border:2px solid #b58cff;box-shadow:0 0 15px #a56bff55;border-radius:13px;color:#efe8ff}
+.while-cabecera{background:linear-gradient(90deg,#5a2d9e,#3b2d7d);color:#f3ecff}
+.while-cabecera .while-campo,.while-operador{background:#1a1533;color:#f3ecff;border:1px solid #b58cff;border-radius:7px}
+.while-bloque .argumento-hueco{background:#11172b;border-color:#b58cff}
+.while-bloque .argumento-hueco:empty::before{color:#a48bdd}
+.while-cuerpo{background:#181530;border-color:#b58cff}
+.while-cuerpo:empty::before{color:#a48bdd}
+.while-pie{background:#7a5cc4}
+.while-bloque.no-string .while-cabecera{background:#7a2d4a}
+.while-bloque.drag-activo .while-cuerpo{background:#2a2452}
+.contar-bloque{background:#2a1a10;border:2px solid #ff8a3d;box-shadow:0 0 15px #ff7a2e55;border-radius:13px;color:#ffe8d6}
+.contar-cabecera{background:linear-gradient(90deg,#8a3d0e,#5a2d1a);color:#fff0e0}
+.contar-bloque .argumento-hueco{background:#1a120a;border-color:#ff8a3d}
+.contar-bloque .argumento-hueco:empty::before{color:#c98a5a}
+.contar-cuerpo{background:#1e150c;border-color:#ff8a3d}
+.contar-cuerpo:empty::before{color:#c98a5a}
+.contar-pie{background:#c9641a}
+.contar-bloque.no-string .contar-cabecera{background:#7a2d1a}
+.contar-bloque.drag-activo .contar-cuerpo{background:#2e2010}
+.repeat-bloque{background:#102c2b;border:2px solid #47ffc2;box-shadow:0 0 15px #36ffb639;border-radius:13px;color:#dbfff3}
+.repeat-cabecera{background:linear-gradient(90deg,#087c6a,#235b85);color:#edfff9}
+.repeat-campo{background:#0c2d36;color:#fff;border:1px dashed #65ffcc;border-radius:7px}
+.repeat-campo:empty::before{color:#75cbb8}
+.repeat-bloque.no-string .repeat-cabecera{background:linear-gradient(90deg,#80364a,#5b294b)}
+.repeat-cuerpo{background:#112b30;border-color:#47ffc2}.repeat-pie{background:#22a88d}
+.if-cuerpo:empty::before{color:#e8bb78}.repeat-cuerpo:empty::before{color:#75cbb8}
+.def-hat{background:linear-gradient(100deg,#9b3278,#5b369f);border-color:#ff71cd;border-radius:17px 17px 0 0}
+.def-nombre,.llamar .llamar-nombre{background:#27163d;border:1px solid #ed89f5;color:#fff;border-radius:9px}
+.def-cuerpo{background:#241a36;border-color:#ff71cd}.def-pie{background:#75338b;border-color:#ff71cd}.def-cuerpo:empty::before{color:#d4a7dc}
+.if-bloque.drag-activo .if-cuerpo{background:#28304d}.repeat-bloque.drag-activo .repeat-cuerpo{background:#174a47}
+.drop-stack.iman-activo{outline-color:#50eaff;background-color:#32ddff20}#div1.iman-activo{border-color:#41eaff;box-shadow:inset 0 0 0 3px #1eefff55}.def-cuerpo.iman-activo{background:#172a49!important;box-shadow:inset 0 0 0 3px #41eaff}
+#pantalla{width:min(600px,90vw);background:#090f20;color:#75ffc8;border:2px solid #45e8d2;border-radius:14px;box-shadow:0 0 24px #22e9d24a,inset 0 0 20px #183c3b;padding:16px;line-height:1.55;box-sizing:border-box}
+[contenteditable="true"]:focus{outline:2px solid #56ecff;outline-offset:1px;box-shadow:0 0 12px #43e7ff55}
+button:focus-visible,select:focus-visible{outline:3px solid #6dfdff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.add-btn,.panel-btn,#btnEjecutar{transition:none}}
+
+</style>
+<script>
+let counter = 1000;
+let funcPanelCount = 0;
+
+/* ================================================================
+   Z-ORDER DE PANELES FLOTANTES
+   ================================================================ */
+let panelZ = 10000;
+
+function bringToFront(panel){
+  if (!panel) return;
+  panelZ++;
+  panel.style.zIndex = panelZ;
+  document.querySelectorAll('.floating-panel.activo')
+    .forEach(p => { if (p !== panel) p.classList.remove('activo'); });
+  panel.classList.add('activo');
+}
+
+function colocarPanelNuevo(panel){
+  const w = panel.offsetWidth  || 440;
+  const h = panel.offsetHeight || 320;
+  const paso = ((funcPanelCount - 1) % 6) * 26;
+  const vw = window.innerWidth  || 1024;
+  const vh = window.innerHeight || 768;
+
+  let left = window.scrollX + Math.max(16, (vw - w) / 2) + paso - 70;
+  let top  = window.scrollY + Math.max(16, (vh - h) / 2) + paso - 50;
+
+  const maxLeft = Math.max(8, document.documentElement.scrollWidth  - w - 8);
+  const maxTop  = Math.max(8, document.documentElement.scrollHeight - h - 8);
+  left = Math.max(8, Math.min(left, maxLeft));
+  top  = Math.max(8, Math.min(top,  maxTop));
+
+  panel.style.left = left + 'px';
+  panel.style.top  = top  + 'px';
+}
+
+/* ================================================================
+   SCROLL DE VENTANA ESTILO SUPER MARIO BROS
+   ================================================================ */
+const heldKeys = new Set();
+let scrollRafId = 0;
+const SCROLL_BASE_SPEED = 10;
+const SCROLL_FAST_MULT  = 3;
+
+function hasArrowKey() {
+  return heldKeys.has('ArrowLeft') || heldKeys.has('ArrowRight') ||
+         heldKeys.has('ArrowUp')   || heldKeys.has('ArrowDown');
+}
+
+function scrollTick() {
+  if (!hasArrowKey()) { scrollRafId = 0; return; }
+  const mult = heldKeys.has('Shift') ? SCROLL_FAST_MULT : 1;
+  let sx = 0, sy = 0;
+  if (heldKeys.has('ArrowLeft'))  sx -= SCROLL_BASE_SPEED * mult;
+  if (heldKeys.has('ArrowRight')) sx += SCROLL_BASE_SPEED * mult;
+  if (heldKeys.has('ArrowUp'))    sy -= SCROLL_BASE_SPEED * mult;
+  if (heldKeys.has('ArrowDown'))  sy += SCROLL_BASE_SPEED * mult;
+  if (sx || sy) window.scrollBy(sx, sy);
+  scrollRafId = requestAnimationFrame(scrollTick);
+}
+
+document.addEventListener('keydown', ev => {
+  const active = document.activeElement;
+  if (active && (active.isContentEditable ||
+                 active.tagName === 'INPUT' ||
+                 active.tagName === 'TEXTAREA')) return;
+
+  if (ev.key === 'Shift') { heldKeys.add('Shift'); return; }
+
+  const arrows = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+  if (!arrows.includes(ev.key)) return;
+
+  ev.preventDefault();
+  if (!heldKeys.has(ev.key)) {
+    heldKeys.add(ev.key);
+    if (!scrollRafId) scrollRafId = requestAnimationFrame(scrollTick);
+  }
+});
+
+document.addEventListener('keyup', ev => {
+  if (ev.key === 'Shift') { heldKeys.delete('Shift'); return; }
+  if (heldKeys.has(ev.key)) {
+    heldKeys.delete(ev.key);
+    if (!hasArrowKey() && scrollRafId) {
+      cancelAnimationFrame(scrollRafId);
+      scrollRafId = 0;
+    }
+  }
+});
+
+window.addEventListener('blur', () => {
+  heldKeys.clear();
+  if (scrollRafId) { cancelAnimationFrame(scrollRafId); scrollRafId = 0; }
+});
+
+/* --- AUTO-SCROLL DURANTE EL DRAG --- */
+let dragScrollActive = false;
+let dragScrollRafId = 0;
+let dragPos = { x: 0, y: 0 };
+const DRAG_EDGE = 60;
+const DRAG_MAX_SPEED = 22;
+
+function dragScrollTick() {
+  if (!dragScrollActive) { dragScrollRafId = 0; return; }
+  const x = dragPos.x, y = dragPos.y;
+  const w = window.innerWidth, h = window.innerHeight;
+  let sx = 0, sy = 0;
+  if (x > 0 && x < DRAG_EDGE) {
+    sx = -Math.ceil((DRAG_EDGE - x) / DRAG_EDGE * DRAG_MAX_SPEED);
+  } else if (x < w && x > w - DRAG_EDGE) {
+    sx = Math.ceil((x - (w - DRAG_EDGE)) / DRAG_EDGE * DRAG_MAX_SPEED);
+  }
+  if (y > 0 && y < DRAG_EDGE) {
+    sy = -Math.ceil((DRAG_EDGE - y) / DRAG_EDGE * DRAG_MAX_SPEED);
+  } else if (y < h && y > h - DRAG_EDGE) {
+    sy = Math.ceil((y - (h - DRAG_EDGE)) / DRAG_EDGE * DRAG_MAX_SPEED);
+  }
+  if (sx || sy) window.scrollBy(sx, sy);
+
+  const div1 = document.getElementById('div1');
+  if (div1) {
+    const r = div1.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+      const m = 40;
+      if (y < r.top + m && div1.scrollTop > 0) {
+        div1.scrollTop -= Math.ceil((r.top + m - y) / m * 15);
+      }
+      if (y > r.bottom - m && div1.scrollTop < div1.scrollHeight - div1.clientHeight) {
+        div1.scrollTop += Math.ceil((y - (r.bottom - m)) / m * 15);
+      }
+    }
+  }
+  dragScrollRafId = requestAnimationFrame(dragScrollTick);
+}
+
+document.addEventListener('drag', ev => {
+  if (ev.clientX || ev.clientY) {
+    dragPos.x = ev.clientX;
+    dragPos.y = ev.clientY;
+  }
+});
+
+document.addEventListener('dragover', ev => {
+  dragPos.x = ev.clientX;
+  dragPos.y = ev.clientY;
+}, true);
+
+document.addEventListener('dragstart', () => {
+  dragScrollActive = true;
+  if (!dragScrollRafId) dragScrollRafId = requestAnimationFrame(dragScrollTick);
+});
+
+document.addEventListener('dragend', () => {
+  dragScrollActive = false;
+  if (dragScrollRafId) { cancelAnimationFrame(dragScrollRafId); dragScrollRafId = 0; }
+});
+
+document.addEventListener('drop', () => {
+  dragScrollActive = false;
+  if (dragScrollRafId) { cancelAnimationFrame(dragScrollRafId); dragScrollRafId = 0; }
+});
+
+/* ===================== LÓGICA DE BLOQUES ===================== */
+
+const VALORES = '.texto, .varget, .piconst';
+const STACK_SEL = '.mostrar, .variable, .leervar, .sumavar, .multivar, .potvar, ' +
+                  '.divvar, .modvar, .entvar, .logvar, .senvar, .cosvar, ' +
+                  '.llamar, .definir, .if-bloque, .while-bloque, .repeat-bloque, .contar-bloque';
+
+function esStringValido(texto){ return (texto || "").trim() !== ""; }
+function esNumeroTexto(txt){ return /^-?\d+(\.\d+)?$/.test((txt || "").trim()); }
+function textoDe(bloqueTexto){
+  const c = bloqueTexto.querySelector(".texto-contenido");
+  return c ? c.textContent : "";
+}
+function nombreVarDe(variableEl){
+  const n = variableEl.querySelector(".var-nombre");
+  return n ? n.textContent.trim() : "";
+}
+function nombreRefDe(vargetEl){
+  const n = vargetEl.querySelector(".var-nombre-ref");
+  return n ? n.textContent.trim() : "";
+}
+function nombreDefDe(defEl){
+  const n = defEl.querySelector(".def-nombre");
+  return n ? n.textContent.trim() : "";
+}
+function nombreLlamarDe(llamEl){
+  const n = llamEl.querySelector(".llamar-nombre");
+  return n ? n.textContent.trim() : "";
+}
+function itemEsValido(el){
+  if (el.classList.contains('texto'))  return esStringValido(textoDe(el));
+  if (el.classList.contains('varget')) return nombreRefDe(el) !== '';
+  if (el.classList.contains('piconst')) return true;
+  return false;
+}
+function serializarArgumento(slot){
+  const el = slot && slot.firstElementChild;
+  if (!el) return null;
+  if (el.classList.contains('texto')) return {type:'texto', content:textoDe(el)};
+  if (el.classList.contains('varget')) return {type:'varget', name:nombreRefDe(el)};
+  return null;
+}
+function argumentoTieneValor(slot){
+  const el = slot && slot.firstElementChild;
+  return !!el && (el.classList.contains('texto') || el.classList.contains('varget')) && itemEsValido(el);
+}
+
+function refrescarEstado(){
+  document.querySelectorAll('.texto').forEach(t => {
+    t.classList.toggle('no-string', !esStringValido(textoDe(t)));
+  });
+  document.querySelectorAll('.varget').forEach(v => {
+    v.classList.toggle('no-string', nombreRefDe(v) === '');
+  });
+  document.querySelectorAll('.variable').forEach(v => {
+    const name = nombreVarDe(v);
+    const hueco = v.querySelector('.var-hueco');
+    const hasItem = hueco && hueco.querySelectorAll(VALORES).length > 0;
+    v.classList.toggle('no-string', name === '');
+    v.classList.toggle('string-ok', name !== '' && hasItem);
+  });
+  document.querySelectorAll('.leervar').forEach(v => {
+    const name = nombreVarDe(v);
+    v.classList.toggle('no-string', name === '');
+    v.classList.toggle('string-ok', name !== '');
+  });
+  document.querySelectorAll('.definir').forEach(d => {
+    const name = nombreDefDe(d);
+    d.classList.toggle('no-string', name === '');
+    d.classList.toggle('string-ok', name !== '');
+  });
+  document.querySelectorAll('.llamar').forEach(l => {
+    const name = nombreLlamarDe(l);
+    l.classList.toggle('no-string', name === '');
+    l.classList.toggle('string-ok', name !== '');
+  });
+  document.querySelectorAll('.if-bloque').forEach(b => {
+    const campos = b.classList.contains('if-range')
+      ? ['.if-variable', '.if-min', '.if-max']
+      : ['.if-variable', '.if-valor'];
+    b.classList.toggle('no-string', campos.some(sel => !argumentoTieneValor(b.querySelector(sel))));
+  });
+  document.querySelectorAll('.while-bloque').forEach(b => {
+    const campos = b.classList.contains('while-range')
+      ? ['.while-variable', '.while-min', '.while-max']
+      : ['.while-variable', '.while-valor'];
+    b.classList.toggle('no-string', campos.some(sel => !argumentoTieneValor(b.querySelector(sel))));
+  });
+  /* CONTAR: los 3 campos aceptan texto o variable (sin restricciones) */
+  document.querySelectorAll('.contar-bloque').forEach(b => {
+    const slots = ['.contar-variable', '.contar-desde', '.contar-hasta'];
+    b.classList.toggle('no-string', slots.some(sel => !argumentoTieneValor(b.querySelector(sel))));
+  });
+  document.querySelectorAll('.repeat-bloque').forEach(b => {
+    b.classList.toggle('no-string', !argumentoTieneValor(b.querySelector('.repeat-campo')));
+  });
+  const pares = [
+    ['.sumavar', '.suma-hueco'], ['.multivar', '.multi-hueco'],
+    ['.potvar', '.pot-hueco'], ['.divvar', '.divi-hueco'],
+    ['.modvar', '.mod-hueco'], ['.entvar', '.ent-hueco'],
+    ['.logvar', '.log-hueco'], ['.senvar', '.sen-hueco'],
+    ['.cosvar', '.cos-hueco'],
+  ];
+  pares.forEach(([cls, huecoSel]) => {
+    document.querySelectorAll(cls).forEach(v => {
+      const name = nombreVarDe(v);
+      const hueco = v.querySelector(huecoSel);
+      const items = hueco ? hueco.querySelectorAll(VALORES) : [];
+      v.classList.toggle('no-string', name === '' || items.length === 0);
+      v.classList.toggle('string-ok', name !== '' && items.length > 0);
+    });
+  });
+  document.querySelectorAll('.mostrar').forEach(m => {
+    const hueco = m.querySelector('.hueco');
+    if (!hueco) return;
+    const items = hueco.querySelectorAll(VALORES);
+    m.classList.toggle('string-ok', [...items].some(itemEsValido));
+  });
+  syncPaleta();
+}
+
+function rechazar(el){
+  if (!el) return;
+  el.classList.add("rechazo");
+  setTimeout(() => el.classList.remove("rechazo"), 320);
+}
+
+/* ------------------------- DRAG START ------------------------- */
+let bloqueComandoArrastrado = null;
+let bloqueComandoSoltado = false;
+function dragstartHandler(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+
+  const palItem = target.closest('.paleta-llamar');
+  if (palItem){
+    ev.dataTransfer.setData("llamar-clone", palItem.dataset.nombre || '');
+    ev.dataTransfer.effectAllowed = "copy";
+    return;
+  }
+
+  const defHat = target.closest('.def-hat');
+  if (defHat){
+    const defEl = defHat.closest('.definir');
+    if (defEl){
+      ev.dataTransfer.setData("definir", defEl.id);
+      ev.dataTransfer.effectAllowed = "move";
+      defEl.classList.add("dragging");
+      document.querySelectorAll('.floating-panel').forEach(p => p.classList.add("drag-activo"));
+      document.querySelectorAll('#div1.drop-stack, .def-cuerpo.drop-stack').forEach(z => z.classList.add('iman-activo'));
+      return;
+    }
+  }
+
+  const agarre = target.closest('.agarre');
+  if (agarre){
+    const texto = agarre.closest('.texto');
+    if (texto){ ev.dataTransfer.setData("text", texto.id); ev.dataTransfer.effectAllowed = "move"; return; }
+    const varget = agarre.closest('.varget');
+    if (varget){ ev.dataTransfer.setData("varget", varget.id); ev.dataTransfer.effectAllowed = "move"; return; }
+    const pi = agarre.closest('.piconst');
+    if (pi){ ev.dataTransfer.setData("piconst", pi.id); ev.dataTransfer.effectAllowed = "move"; return; }
+  }
+
+  const texto = target.closest('.texto');
+  if (texto){ ev.dataTransfer.setData("text", texto.id); ev.dataTransfer.effectAllowed = "move"; return; }
+  const varget = target.closest('.varget');
+  if (varget){ ev.dataTransfer.setData("varget", varget.id); ev.dataTransfer.effectAllowed = "move"; return; }
+  const pi = target.closest('.piconst');
+  if (pi){ ev.dataTransfer.setData("piconst", pi.id); ev.dataTransfer.effectAllowed = "move"; return; }
+
+  const bloques = [
+    ['cosvar','cosvar'], ['senvar','senvar'], ['logvar','logvar'],
+    ['entvar','entvar'], ['divvar','divvar'], ['modvar','modvar'],
+    ['potvar','potvar'], ['multivar','multivar'], ['sumavar','sumavar'],
+    ['variable','variable'], ['leervar','leervar'], ['mostrar','mostrar'],
+    ['llamar','llamar'], ['definir','definir'], ['if-bloque','if-bloque'],
+    ['while-bloque','while-bloque'], ['contar-bloque','contar-bloque'], ['repeat-bloque','repeat-bloque'],
+  ];
+  for (const [key, cls] of bloques){
+    const el = target.closest('.' + cls);
+    if (el){
+      ev.dataTransfer.setData(key, el.id);
+      ev.dataTransfer.effectAllowed = "move";
+      bloqueComandoArrastrado = el;
+      bloqueComandoSoltado = false;
+      el.classList.add("dragging");
+      const div1 = document.getElementById("div1");
+      if (div1) div1.classList.add("drag-activo");
+      const panelPadre = el.closest('.floating-panel');
+      if (panelPadre) panelPadre.classList.add("drag-activo");
+      document.querySelectorAll('#div1.drop-stack, .def-cuerpo.drop-stack').forEach(z => z.classList.add('iman-activo'));
+      return;
+    }
+  }
+}
+
+function dragendHandler(ev){
+  if (bloqueComandoArrastrado && !bloqueComandoSoltado && document.contains(bloqueComandoArrastrado)){
+    const el = bloqueComandoArrastrado;
+    const panelAnterior = el.closest('.comando-flotante');
+    const panel = document.createElement('div');
+    panel.className = 'floating-panel comando-flotante';
+    panel.innerHTML = '<div class="floating-header"><span>🧩 COMANDO</span><span class="panel-hint">arrastra esta barra para moverlo</span></div><div class="floating-body drop-stack"></div>';
+    const cuerpo = panel.querySelector('.floating-body');
+    cuerpo.appendChild(el);
+    document.body.appendChild(panel);
+    if (panelAnterior && !panelAnterior.querySelector('.drop-stack > *')) panelAnterior.remove();
+    const px = (ev && ev.clientX) || dragPos.x || 120;
+    const py = (ev && ev.clientY) || dragPos.y || 120;
+    const w = panel.offsetWidth || 300;
+    panel.style.left = Math.max(8, px + window.scrollX - Math.min(60, w/4)) + 'px';
+    panel.style.top = Math.max(8, py + window.scrollY - 24) + 'px';
+    cuerpo.addEventListener('drop', dropHandler);
+    cuerpo.addEventListener('dragover', dragoverHandler);
+    activarArrastrePanel(panel);
+    bringToFront(panel);
+    refrescarEstado();
+  }
+  bloqueComandoArrastrado = null;
+  bloqueComandoSoltado = false;
+  document.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
+  const div1 = document.getElementById("div1");
+  if (div1) div1.classList.remove("drag-activo");
+  document.querySelectorAll('.floating-panel').forEach(p => p.classList.remove("drag-activo"));
+  document.querySelectorAll('.definir.drag-activo').forEach(el => el.classList.remove('drag-activo'));
+  document.querySelectorAll('.iman-activo').forEach(el => el.classList.remove('iman-activo'));
+}
+
+function dragoverHandler(ev){
+  ev.preventDefault();
+  ev.dataTransfer.dropEffect = "move";
+}
+
+/* ------------------------- DROP ------------------------- */
+const TOP_KEYS = ["mostrar","variable","leervar","sumavar","multivar","potvar",
+                  "divvar","modvar","entvar","logvar","senvar","cosvar",
+                  "llamar","definir","if-bloque","while-bloque","contar-bloque","repeat-bloque"];
+
+function dropHandler(ev){
+  ev.preventDefault();
+  ev.stopPropagation();
+
+  const div1 = document.getElementById("div1");
+  const dt = ev.dataTransfer;
+
+  const cloneName = dt.getData("llamar-clone");
+  if (cloneName !== "" || (dt.types && Array.from(dt.types).includes("llamar-clone"))){
+    const name = dt.getData("llamar-clone");
+    const stack = ev.target && ev.target.closest ? ev.target.closest('.drop-stack') : null;
+    if (!stack) return;
+    const okStack = (stack === div1) || (stack.classList && stack.classList.contains('def-cuerpo'));
+    if (!okStack) return;
+    const nuevo = crearLlamarBlock(name || 'nombre del bloque');
+    const after = getDragAfterElement(stack, ev.clientY);
+    if (after == null) stack.appendChild(nuevo);
+    else stack.insertBefore(nuevo, after);
+    refrescarEstado();
+    return;
+  }
+
+  let topId = null;
+  for (const k of TOP_KEYS){
+    const v = dt.getData(k);
+    if (v){ topId = v; break; }
+  }
+  if (topId){
+    const el = document.getElementById(topId);
+    if (!el) return;
+    const stack = ev.target && ev.target.closest ? ev.target.closest('.drop-stack') : null;
+    if (!stack) return;
+
+    const isDefinir = el.classList.contains('definir');
+    const inDefCuerpo = stack.classList && stack.classList.contains('def-cuerpo');
+    const inIfCuerpo = stack.classList && (stack.classList.contains('if-cuerpo') || stack.classList.contains('repeat-cuerpo') || stack.classList.contains('while-cuerpo') || stack.classList.contains('contar-cuerpo'));
+    const inDiv1 = (stack === div1);
+    const inFloatingBody = stack.classList && stack.classList.contains('floating-body');
+
+    if (isDefinir && inDiv1){
+      const panelAnterior = el.closest('.funcion-panel');
+      const ventana = document.createElement('div');
+      ventana.className = 'floating-panel funcion-panel';
+      ventana.innerHTML = '<div class="floating-header"><span>🧩 FUNCIÓN</span><span class="panel-hint">arrastra esta barra para moverla</span></div><div class="floating-body drop-stack"></div>';
+      ventana.querySelector('.floating-body').appendChild(el);
+      document.body.appendChild(ventana);
+      const w = ventana.offsetWidth || 440;
+      const h = ventana.offsetHeight || 180;
+      ventana.style.left = Math.max(8, ev.pageX - Math.min(80, w/4)) + 'px';
+      ventana.style.top = Math.max(8, ev.pageY - 24) + 'px';
+      const cuerpoVentana = ventana.querySelector('.floating-body');
+      cuerpoVentana.addEventListener('drop', dropHandler);
+      cuerpoVentana.addEventListener('dragover', dragoverHandler);
+      activarArrastrePanel(ventana);
+      bringToFront(ventana);
+      if (panelAnterior && panelAnterior.classList.contains('funcion-panel') && !panelAnterior.querySelector('.definir')) panelAnterior.remove();
+      refrescarEstado();
+      return;
+    }
+    if (isDefinir && !inDefCuerpo){ rechazar(el); return; }
+    if (!isDefinir && !inDiv1 && !inDefCuerpo && !inIfCuerpo && !inFloatingBody) return;
+
+    if (el === stack || el.contains(stack)) return;
+    if (el.contains(ev.target)) return;
+
+    if (inDefCuerpo){
+      const defEl = stack.closest('.definir');
+      if (defEl){
+        defEl.classList.add('drag-activo');
+        setTimeout(() => defEl.classList.remove('drag-activo'), 0);
+      }
+    }
+
+    const panelOrigen = el.closest('.comando-flotante');
+    const after = getDragAfterElement(stack, ev.clientY);
+    if (after == null) stack.appendChild(el);
+    else stack.insertBefore(el, after);
+    bloqueComandoSoltado = true;
+    if (panelOrigen && !panelOrigen.querySelector('.drop-stack > *')) panelOrigen.remove();
+    refrescarEstado();
+    return;
+  }
+
+  const HUECOS = ".hueco, .var-hueco, .leer-hueco, .suma-hueco, .multi-hueco, .pot-hueco, .divi-hueco, .mod-hueco, .ent-hueco, .log-hueco, .sen-hueco, .cos-hueco";
+  const ITEMS = ".variable, .sumavar, .multivar, .potvar, .divvar, .modvar, .entvar, .logvar, .senvar, .cosvar";
+
+  /* -------- Argumentos (SI / MIENTRAS / REPETIR / CONTAR): aceptan texto o variable -------- */
+  const argumento = ev.target.closest('.argumento-hueco');
+  if (argumento){
+    const argId = dt.getData("text") || dt.getData("varget");
+    const el = argId ? document.getElementById(argId) : null;
+
+    if (!el || (!el.classList.contains('texto') && !el.classList.contains('varget'))){
+      rechazar(argumento);
+      return;
+    }
+    argumento.replaceChildren(el);
+    refrescarEstado();
+    return;
+  }
+
+  const itemId = dt.getData("text") || dt.getData("varget") || dt.getData("piconst");
+  if (itemId){
+    const el = document.getElementById(itemId);
+    if (!el) return;
+    const target = ev.target.closest(HUECOS);
+    if (!target) return;
+    if (!itemEsValido(el)){
+      rechazar(target.closest(ITEMS));
+      return;
+    }
+    const targetItem = ev.target.closest(VALORES);
+    if (targetItem && targetItem.parentElement === target && targetItem !== el){
+      target.insertBefore(el, targetItem);
+    } else {
+      target.appendChild(el);
+    }
+    refrescarEstado();
+    return;
+  }
+}
+
+function getDragAfterElement(container, y){
+  const elements = Array.from(container.children).filter(el =>
+    el.matches && el.matches(STACK_SEL) && !el.classList.contains('dragging')
+  );
+  return elements.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset){
+      return { offset, element: child };
+    }
+    return closest;
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+/* ------------------------- BORRAR CON CLICK DERECHO ------------------------- */
+document.addEventListener("contextmenu", ev => {
+  const order = [
+    'texto', 'varget', 'piconst',
+    'cosvar', 'senvar', 'logvar', 'entvar',
+    'divvar', 'modvar', 'potvar', 'multivar', 'sumavar',
+    'variable', 'leervar', 'mostrar',
+    'llamar', 'definir', 'if-bloque', 'while-bloque', 'contar-bloque', 'repeat-bloque'
+  ];
+  for (const cls of order){
+    const el = ev.target.closest && ev.target.closest('.' + cls);
+    if (el){
+      ev.preventDefault();
+      if (cls === 'definir'){
+        const panel = el.closest('.funcion-panel');
+        if (panel) panel.remove(); else el.remove();
+      } else {
+        el.remove();
+      }
+      refrescarEstado();
+      return;
+    }
+  }
+});
+
+/* ------------------------- AÑADIR COMANDOS ------------------------- */
+function addMostrar(){
+  counter++;
+  const div = document.createElement('div');
+  div.id = 'm' + counter;
+  div.className = 'mostrar';
+  div.draggable = true;
+  div.innerHTML = 'MOSTRAR <span class="hueco"></span>';
+  const hueco = div.querySelector('.hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  div.addEventListener('dragstart', dragstartHandler);
+  div.addEventListener('dragend', dragendHandler);
+  document.getElementById('div1').appendChild(div);
+  refrescarEstado();
+  return div;
+}
+
+function getOrCreateLastHueco(){
+  const div1 = document.getElementById('div1');
+  const blocks = div1.querySelectorAll(':scope > .mostrar, :scope > .variable, :scope > .leervar, :scope > .sumavar, :scope > .multivar, :scope > .potvar, :scope > .divvar, :scope > .modvar, :scope > .entvar, :scope > .logvar, :scope > .senvar, :scope > .cosvar');
+  let last = blocks.length > 0 ? blocks[blocks.length - 1] : null;
+  if (!last){ last = addMostrar(); }
+  return last.querySelector('.hueco, .var-hueco, .leer-hueco, .suma-hueco, .multi-hueco, .pot-hueco, .divi-hueco, .mod-hueco, .ent-hueco, .log-hueco, .sen-hueco, .cos-hueco');
+}
+
+function addString(){
+  const hueco = getOrCreateLastHueco();
+  if (!hueco) return;
+  counter++;
+  const st = document.createElement('div');
+  st.id = 'st' + counter;
+  st.className = 'texto';
+  st.dataset.type = 'string';
+  st.innerHTML = `
+    <span class="tipo">string</span>
+    <span class="texto-contenido" contenteditable="true">nuevo</span>
+    <span class="agarre" draggable="true">⋮⋮</span>
+  `;
+  st.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  st.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+  hueco.appendChild(st);
+  refrescarEstado();
+  return st;
+}
+
+function crearPiBlock(id){
+  const pi = document.createElement('div');
+  pi.id = id || ('pi' + (++counter));
+  pi.className = 'piconst';
+  pi.draggable = true;
+  pi.innerHTML = `
+    <span class="tipo-pi">π</span>
+    <span class="pi-valor">3.14159…</span>
+    <span class="agarre agarre-pi" draggable="true">⋮⋮</span>
+  `;
+  pi.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  return pi;
+}
+
+function addPi(){
+  const m = addMostrar();
+  const hueco = m.querySelector('.hueco');
+  if (!hueco) return;
+  const pi = crearPiBlock();
+  hueco.appendChild(pi);
+  refrescarEstado();
+  return pi;
+}
+
+function addVariable(){
+  counter++;
+  const v = document.createElement('div');
+  v.id = 'v' + counter;
+  v.className = 'variable';
+  v.draggable = true;
+  const stId = 'st' + (++counter);
+  v.innerHTML = `
+    <span class="tipo-var">variable</span>
+    <span class="var-nombre" contenteditable="true">x</span>
+    <span class="var-igual">=</span>
+    <span class="var-hueco">
+      <div id="${stId}" class="texto" data-type="string">
+        <span class="tipo">string</span>
+        <span class="texto-contenido" contenteditable="true">valor</span>
+        <span class="agarre" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = v.querySelector('.var-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  v.addEventListener('dragstart', dragstartHandler);
+  v.addEventListener('dragend', dragendHandler);
+  const st = hueco.querySelector('.texto');
+  st.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  st.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+  v.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(v);
+  refrescarEstado();
+  return v;
+}
+
+function addLeer(){
+  counter++;
+  const v = document.createElement('div');
+  v.id = 'lee' + counter;
+  v.className = 'leervar';
+  v.draggable = true;
+  v.innerHTML = `
+    <span class="tipo-leer">leer</span>
+    <span class="leer-hueco"></span>
+    <span class="var-igual">→</span>
+    <span class="var-nombre" contenteditable="true">dato</span>
+  `;
+  const hueco = v.querySelector('.leer-hueco');
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  v.addEventListener('dragstart', dragstartHandler);
+  v.addEventListener('dragend', dragendHandler);
+  v.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(v);
+  refrescarEstado();
+  return v;
+}
+
+function borrarTodo(){
+  const aceptar = confirm('¿Seguro que quieres borrar todos los comandos del programa, incluidas las funciones y los bloques flotantes?');
+  if (!aceptar) return;
+
+  const principal = document.getElementById('div1');
+  if (principal) principal.replaceChildren();
+
+  document.querySelectorAll('.funcion-panel, .comando-flotante').forEach(panel => panel.remove());
+
+  document.querySelectorAll('.dragging, .drag-activo, .iman-activo, .rechazo').forEach(el => {
+    el.classList.remove('dragging', 'drag-activo', 'iman-activo', 'rechazo');
+  });
+  bloqueComandoArrastrado = null;
+  bloqueComandoSoltado = false;
+  refrescarEstado();
+  mostrarStatus('Programa principal y funciones borrados.', '#ff7777');
+}
+
+function ponerArgumento(slot, item){
+  if (!slot) return;
+  slot.replaceChildren();
+  if (!item) return;
+  const bloque = crearItemDesde(item);
+  if (bloque) slot.appendChild(bloque);
+}
+
+function prepararArgumento(el, selector, itemInicial){
+  const slot = el.querySelector(selector);
+  if (!slot) return;
+  slot.addEventListener('drop', dropHandler);
+  slot.addEventListener('dragover', dragoverHandler);
+  ponerArgumento(slot, itemInicial);
+}
+
+function addRepetir(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'repeat' + counter;
+  b.className = 'repeat-bloque';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="repeat-cabecera">
+      <span>REPETIR</span>
+      <div class="repeat-campo argumento-hueco" title="Suelta una cadena de texto o una variable"></div>
+      <span>VECES</span>
+    </div>
+    <div class="repeat-cuerpo drop-stack"></div>
+    <div class="repeat-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.repeat-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.repeat-campo', {type:'texto', content:'5'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+function addIf(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'if' + counter;
+  b.className = 'if-bloque';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="if-cabecera">
+      <span>SI</span>
+      <div class="argumento-hueco if-variable" title="Suelta una cadena de texto o una variable"></div>
+      <select class="if-operador" aria-label="Operador de comparación">
+        <option value=">">&gt;</option><option value="<">&lt;</option>
+        <option value=">=">&gt;=</option><option value="<=">&lt;=</option>
+        <option value="==">=</option><option value="!=">≠</option>
+      </select>
+      <div class="argumento-hueco if-valor" title="Suelta una cadena de texto o una variable"></div>
+      <span>ENTONCES</span>
+    </div>
+    <div class="if-cuerpo drop-stack"></div>
+    <div class="if-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.if-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.if-variable', {type:'varget', name:'a'});
+  prepararArgumento(b, '.if-valor', {type:'texto', content:'5'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+function addIfEntre(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'if' + counter;
+  b.className = 'if-bloque if-range';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="if-cabecera">
+      <span>SI</span>
+      <div class="argumento-hueco if-variable" title="Suelta una cadena de texto o una variable"></div>
+      <span>ESTÁ ENTRE</span>
+      <div class="argumento-hueco if-min" title="Suelta una cadena de texto o una variable"></div>
+      <span>Y</span>
+      <div class="argumento-hueco if-max" title="Suelta una cadena de texto o una variable"></div>
+      <span>ENTONCES</span>
+    </div>
+    <div class="if-cuerpo drop-stack"></div>
+    <div class="if-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.if-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.if-variable', {type:'varget', name:'a'});
+  prepararArgumento(b, '.if-min', {type:'varget', name:'b'});
+  prepararArgumento(b, '.if-max', {type:'texto', content:'10'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+/* ===== MIENTRAS (while) ===== */
+function addMientras(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'while' + counter;
+  b.className = 'while-bloque';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="while-cabecera">
+      <span>MIENTRAS</span>
+      <div class="argumento-hueco while-variable" title="Suelta una cadena de texto o una variable"></div>
+      <select class="while-operador" aria-label="Operador de comparación">
+        <option value=">">&gt;</option><option value="<">&lt;</option>
+        <option value=">=">&gt;=</option><option value="<=">&lt;=</option>
+        <option value="==">=</option><option value="!=">≠</option>
+      </select>
+      <div class="argumento-hueco while-valor" title="Suelta una cadena de texto o una variable"></div>
+      <span>HACER</span>
+    </div>
+    <div class="while-cuerpo drop-stack"></div>
+    <div class="while-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.while-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.while-variable', {type:'varget', name:'a'});
+  prepararArgumento(b, '.while-valor', {type:'texto', content:'5'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+function addMientrasEntre(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'while' + counter;
+  b.className = 'while-bloque while-range';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="while-cabecera">
+      <span>MIENTRAS</span>
+      <div class="argumento-hueco while-variable" title="Suelta una cadena de texto o una variable"></div>
+      <span>ESTÁ ENTRE</span>
+      <div class="argumento-hueco while-min" title="Suelta una cadena de texto o una variable"></div>
+      <span>Y</span>
+      <div class="argumento-hueco while-max" title="Suelta una cadena de texto o una variable"></div>
+      <span>HACER</span>
+    </div>
+    <div class="while-cuerpo drop-stack"></div>
+    <div class="while-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.while-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.while-variable', {type:'varget', name:'a'});
+  prepararArgumento(b, '.while-min', {type:'varget', name:'b'});
+  prepararArgumento(b, '.while-max', {type:'texto', content:'10'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+/* ===== CONTAR (for) =====
+   Los 3 campos (variable, desde, hasta) aceptan indistintamente
+   una cadena de texto o una variable. */
+function addContar(){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'contar' + counter;
+  b.className = 'contar-bloque';
+  b.draggable = true;
+  b.innerHTML = `
+    <div class="contar-cabecera">
+      <span>CONTAR</span>
+      <div class="argumento-hueco contar-variable" title="Suelta una cadena de texto o una variable"></div>
+      <span>DESDE</span>
+      <div class="argumento-hueco contar-desde" title="Suelta una cadena de texto o una variable"></div>
+      <span>HASTA</span>
+      <div class="argumento-hueco contar-hasta" title="Suelta una cadena de texto o una variable"></div>
+      <span>HACER</span>
+    </div>
+    <div class="contar-cuerpo drop-stack"></div>
+    <div class="contar-pie"></div>
+  `;
+  const cuerpo = b.querySelector('.contar-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  prepararArgumento(b, '.contar-variable', {type:'varget', name:'i'});
+  prepararArgumento(b, '.contar-desde', {type:'texto', content:'1'});
+  prepararArgumento(b, '.contar-hasta', {type:'texto', content:'5'});
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+function addDefinir(nombreInicial){
+  counter++;
+  const panelId = 'fpanel' + (++funcPanelCount);
+  const defId = 'def' + counter;
+
+  const panel = document.createElement('div');
+  panel.id = panelId;
+  panel.className = 'floating-panel funcion-panel';
+  panel.style.left = '0px';
+  panel.style.top  = '0px';
+
+  panel.innerHTML = `
+    <div class="floating-header">
+      <span>🧩 FUNCIONES (definir)</span>
+      <button class="panel-btn" title="Añadir otra función">+ Nueva función</button>
+    </div>
+    <div class="floating-body drop-stack">
+      <div id="${defId}" class="definir">
+        <div class="def-hat" draggable="true">
+          <span>definir</span>
+          <span class="def-nombre" contenteditable="true"></span>
+        </div>
+        <div class="def-cuerpo cuerpo drop-stack"></div>
+        <div class="def-pie"></div>
+      </div>
+    </div>
+  `;
+
+  panel.querySelector('.panel-btn').addEventListener('click', ev => {
+    ev.stopPropagation();
+    addDefinir();
+  });
+
+  const d = panel.querySelector('.definir');
+  const hat = d.querySelector('.def-hat');
+  hat.addEventListener('dragstart', dragstartHandler);
+  hat.addEventListener('dragend', dragendHandler);
+
+  const cuerpo = d.querySelector('.def-cuerpo');
+  cuerpo.addEventListener('drop', dropHandler);
+  cuerpo.addEventListener('dragover', dragoverHandler);
+
+  const panelBody = panel.querySelector('.floating-body');
+  panelBody.addEventListener('drop', dropHandler);
+  panelBody.addEventListener('dragover', dragoverHandler);
+
+  const nombreEl = d.querySelector('.def-nombre');
+  nombreEl.textContent = nombreInicial || ('funcion' + counter);
+  nombreEl.addEventListener('input', refrescarEstado);
+
+  document.body.appendChild(panel);
+  colocarPanelNuevo(panel);
+  activarArrastrePanel(panel);
+  bringToFront(panel);
+  refrescarEstado();
+  return d;
+}
+
+function crearLlamarBlock(nombre){
+  counter++;
+  const b = document.createElement('div');
+  b.id = 'llam' + counter;
+  b.className = 'llamar';
+  b.draggable = true;
+  b.innerHTML = `<span class="llamar-nombre" contenteditable="true"></span>`;
+  const n = b.querySelector('.llamar-nombre');
+  n.textContent = nombre || '';
+  b.addEventListener('dragstart', dragstartHandler);
+  b.addEventListener('dragend', dragendHandler);
+  n.addEventListener('input', refrescarEstado);
+  return b;
+}
+
+function addLlamar(){
+  let nombre = '';
+  const firstDef = document.querySelector('.definir .def-nombre');
+  if (firstDef && firstDef.textContent.trim()) nombre = firstDef.textContent.trim();
+  if (!nombre) nombre = 'nombre del bloque';
+  const b = crearLlamarBlock(nombre);
+  document.getElementById('div1').appendChild(b);
+  refrescarEstado();
+  return b;
+}
+
+function syncPaleta(){
+  const body = document.getElementById('paletaBody');
+  if (!body) return;
+  const defs = Array.from(document.querySelectorAll('.definir'));
+  const nombres = [];
+  defs.forEach(d => {
+    const n = nombreDefDe(d);
+    if (n && !nombres.includes(n)) nombres.push(n);
+  });
+  body.innerHTML = '';
+  if (nombres.length === 0){
+    const v = document.createElement('div');
+    v.className = 'paleta-vacio';
+    v.textContent = 'No hay funciones definidas. Pulsa «+ Nueva función».';
+    body.appendChild(v);
+    return;
+  }
+  nombres.forEach(nombre => {
+    const item = document.createElement('div');
+    item.className = 'paleta-llamar';
+    item.draggable = true;
+    item.dataset.nombre = nombre;
+    item.textContent = nombre;
+    item.title = 'Arrastra al script (o haz clic para añadir al final)';
+    item.addEventListener('dragstart', ev => {
+      ev.dataTransfer.setData('llamar-clone', nombre);
+      ev.dataTransfer.effectAllowed = 'copy';
+    });
+    item.addEventListener('click', () => {
+      const b = crearLlamarBlock(nombre);
+      document.getElementById('div1').appendChild(b);
+      refrescarEstado();
+    });
+    body.appendChild(item);
+  });
+}
+
+function addVarget(){
+  const hueco = getOrCreateLastHueco();
+  if (!hueco) return;
+  counter++;
+  const vg = document.createElement('div');
+  vg.id = 'vg' + counter;
+  vg.className = 'varget';
+  vg.draggable = true;
+  vg.innerHTML = `
+    <span class="tipo-varget">var</span>
+    <span class="var-nombre-ref" contenteditable="true">x</span>
+    <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+  `;
+  vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+  vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  hueco.appendChild(vg);
+  refrescarEstado();
+  return vg;
+}
+
+function addOperacion(cfg){
+  counter++;
+  const el = document.createElement('div');
+  el.id = cfg.idPrefix + counter;
+  el.className = cfg.cls;
+  el.draggable = true;
+  const vgId = 'vg' + (++counter);
+  el.innerHTML = `
+    <span class="${cfg.tipoCls}">${cfg.label}</span>
+    <span class="var-nombre" contenteditable="true">${cfg.varDefault}</span>
+    <span class="var-igual">=</span>
+    <span class="${cfg.huecoCls}">
+      <div id="${vgId}" class="varget" draggable="true">
+        <span class="tipo-varget">var</span>
+        <span class="var-nombre-ref" contenteditable="true">x</span>
+        <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+      </div>
+    </span>
+  `;
+  const hueco = el.querySelector('.' + cfg.huecoCls);
+  hueco.addEventListener('drop', dropHandler);
+  hueco.addEventListener('dragover', dragoverHandler);
+  el.addEventListener('dragstart', dragstartHandler);
+  el.addEventListener('dragend', dragendHandler);
+  el.querySelectorAll('.varget').forEach(vg => {
+    vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+  });
+  el.querySelector('.var-nombre').addEventListener('input', refrescarEstado);
+  document.getElementById('div1').appendChild(el);
+  refrescarEstado();
+  return el;
+}
+
+const OPS = {
+  suma:      { idPrefix:'sum',  cls:'sumavar',  tipoCls:'tipo-sum',  huecoCls:'suma-hueco',  label:'suma',       varDefault:'total'    },
+  multiplica:{ idPrefix:'mul',  cls:'multivar', tipoCls:'tipo-mult', huecoCls:'multi-hueco', label:'multiplicar',varDefault:'producto' },
+  potencia:  { idPrefix:'pot',  cls:'potvar',   tipoCls:'tipo-pot',  huecoCls:'pot-hueco',   label:'potencia',   varDefault:'pot'      },
+  division:  { idPrefix:'divi', cls:'divvar',   tipoCls:'tipo-divi', huecoCls:'divi-hueco',  label:'división',   varDefault:'cociente' },
+  modulo:    { idPrefix:'mod',  cls:'modvar',   tipoCls:'tipo-mod',  huecoCls:'mod-hueco',   label:'resto',      varDefault:'resto'    },
+  entero:    { idPrefix:'ent',  cls:'entvar',   tipoCls:'tipo-ent',  huecoCls:'ent-hueco',   label:'entero',     varDefault:'ent'      },
+  log:       { idPrefix:'log',  cls:'logvar',   tipoCls:'tipo-log',  huecoCls:'log-hueco',   label:'log10',      varDefault:'log'      },
+  seno:      { idPrefix:'sen',  cls:'senvar',   tipoCls:'tipo-sen',  huecoCls:'sen-hueco',   label:'sen',        varDefault:'sen'      },
+  coseno:    { idPrefix:'cos',  cls:'cosvar',   tipoCls:'tipo-cos',  huecoCls:'cos-hueco',   label:'cos',        varDefault:'cos'      },
+};
+
+const CLS_TO_OPSCFG = {};
+Object.keys(OPS).forEach(k => { CLS_TO_OPSCFG[OPS[k].cls] = { key: k, ...OPS[k] }; });
+
+function addSuma(){       return addOperacion(OPS.suma); }
+function addMultiplicar(){return addOperacion(OPS.multiplica); }
+function addPotencia(){   return addOperacion(OPS.potencia); }
+function addDivision(){   return addOperacion(OPS.division); }
+function addModulo(){     return addOperacion(OPS.modulo); }
+function addEntero(){     return addOperacion(OPS.entero); }
+function addLog(){        return addOperacion(OPS.log); }
+function addSeno(){       return addOperacion(OPS.seno); }
+function addCoseno(){     return addOperacion(OPS.coseno); }
+
+/* ===================== GUARDAR / CARGAR ===================== */
+
+function mostrarStatus(msg, color){
+  const el = document.getElementById('statusMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = color || '#00aa00';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function fsApiDisponible(){
+  return (typeof window.showSaveFilePicker === 'function'
+       && typeof window.showOpenFilePicker === 'function');
+}
+
+function serializarHueco(hueco){
+  const items = [];
+  if (!hueco) return items;
+  hueco.querySelectorAll(':scope > .texto, :scope > .varget, :scope > .piconst').forEach(el => {
+    if (el.classList.contains('texto')){
+      items.push({ type:'texto', content: textoDe(el) });
+    } else if (el.classList.contains('varget')){
+      items.push({ type:'varget', name: nombreRefDe(el) });
+    } else if (el.classList.contains('piconst')){
+      items.push({ type:'piconst' });
+    }
+  });
+  return items;
+}
+
+const SIMPLE_BLOCK_CONFIG = [
+  ['variable', '.var-hueco'],
+  ['sumavar',  '.suma-hueco'],
+  ['multivar', '.multi-hueco'],
+  ['potvar',   '.pot-hueco'],
+  ['divvar',   '.divi-hueco'],
+  ['modvar',   '.mod-hueco'],
+  ['entvar',   '.ent-hueco'],
+  ['logvar',   '.log-hueco'],
+  ['senvar',   '.sen-hueco'],
+  ['cosvar',   '.cos-hueco'],
+  ['mostrar',  '.hueco'],
+];
+
+function serializarBloque(el){
+  if (!el || !el.classList) return null;
+
+  if (el.classList.contains('repeat-bloque')){
+    const cuerpo = el.querySelector('.repeat-cuerpo');
+    const blocks = [];
+    if (cuerpo) Array.from(cuerpo.children).forEach(ch => { const x = serializarBloque(ch); if (x) blocks.push(x); });
+    return { type:'repeat', countArg:serializarArgumento(el.querySelector('.repeat-campo')), blocks };
+  }
+
+  if (el.classList.contains('if-bloque')){
+    const cuerpo = el.querySelector('.if-cuerpo');
+    const blocks = [];
+    if (cuerpo) Array.from(cuerpo.children).forEach(ch => { const x = serializarBloque(ch); if (x) blocks.push(x); });
+    if (el.classList.contains('if-range')) return {
+      type:'if-range',
+      variableArg:serializarArgumento(el.querySelector('.if-variable')),
+      minArg:serializarArgumento(el.querySelector('.if-min')),
+      maxArg:serializarArgumento(el.querySelector('.if-max')), blocks
+    };
+    return {
+      type:'if',
+      leftArg:serializarArgumento(el.querySelector('.if-variable')),
+      operator: el.querySelector('.if-operador')?.value || '>',
+      rightArg:serializarArgumento(el.querySelector('.if-valor')), blocks
+    };
+  }
+
+  if (el.classList.contains('while-bloque')){
+    const cuerpo = el.querySelector('.while-cuerpo');
+    const blocks = [];
+    if (cuerpo) Array.from(cuerpo.children).forEach(ch => { const x = serializarBloque(ch); if (x) blocks.push(x); });
+    if (el.classList.contains('while-range')) return {
+      type:'while-range',
+      variableArg:serializarArgumento(el.querySelector('.while-variable')),
+      minArg:serializarArgumento(el.querySelector('.while-min')),
+      maxArg:serializarArgumento(el.querySelector('.while-max')), blocks
+    };
+    return {
+      type:'while',
+      leftArg:serializarArgumento(el.querySelector('.while-variable')),
+      operator: el.querySelector('.while-operador')?.value || '>',
+      rightArg:serializarArgumento(el.querySelector('.while-valor')), blocks
+    };
+  }
+
+  if (el.classList.contains('contar-bloque')){
+    const cuerpo = el.querySelector('.contar-cuerpo');
+    const blocks = [];
+    if (cuerpo) Array.from(cuerpo.children).forEach(ch => { const x = serializarBloque(ch); if (x) blocks.push(x); });
+    return {
+      type:'contar',
+      variableArg:serializarArgumento(el.querySelector('.contar-variable')),
+      startArg:serializarArgumento(el.querySelector('.contar-desde')),
+      endArg:serializarArgumento(el.querySelector('.contar-hasta')),
+      blocks
+    };
+  }
+
+  if (el.classList.contains('definir')){
+    const cuerpo = el.querySelector('.def-cuerpo');
+    const blocks = [];
+    if (cuerpo){
+      Array.from(cuerpo.children).forEach(ch => {
+        const s = serializarBloque(ch);
+        if (s) blocks.push(s);
+      });
+    }
+    return { type:'definir', nombre: nombreDefDe(el), blocks };
+  }
+
+  if (el.classList.contains('llamar')){
+    return { type:'llamar', nombre: nombreLlamarDe(el) };
+  }
+
+  if (el.classList.contains('leervar')){
+    return {
+      type:'leervar',
+      nombre: nombreVarDe(el),
+      items: serializarHueco(el.querySelector('.leer-hueco'))
+    };
+  }
+
+  for (const [cls, huecoSel] of SIMPLE_BLOCK_CONFIG){
+    if (el.classList.contains(cls)){
+      const block = { type: cls, items: serializarHueco(el.querySelector(huecoSel)) };
+      if (cls !== 'mostrar') block.nombre = nombreVarDe(el);
+      return block;
+    }
+  }
+  return null;
+}
+
+function serializarScript(){
+  const div1 = document.getElementById('div1');
+  const blocks = [];
+  const functions = [];
+
+  Array.from(div1.children).forEach(el => {
+    if (el.classList && el.classList.contains('definir')) {
+      const s = serializarBloque(el);
+      if (s) functions.push(s);
+      return;
+    }
+    const s = serializarBloque(el);
+    if (s) blocks.push(s);
+  });
+
+  document.querySelectorAll('.funcion-panel .definir, .floating-panel .definir').forEach(d => {
+    if (div1.contains(d)) return;
+    const s = serializarBloque(d);
+    if (s) functions.push(s);
+  });
+
+  return { version: 3, blocks, functions };
+}
+
+async function guardarArchivo(){
+  try {
+    const data = serializarScript();
+    const json = JSON.stringify(data, null, 2);
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const suggestedName = `script-bloques-${ts}.json`;
+
+    if (fsApiDisponible()){
+      const handle = await window.showSaveFilePicker({
+        suggestedName,
+        types: [{
+          description: 'Archivo JSON de bloques',
+          accept: { 'application/json': ['.json'] }
+        }],
+        excludeAcceptAllOption: false
+      });
+      const writable = await handle.createWritable();
+      await writable.write(json);
+      await writable.close();
+      mostrarStatus(`✓ Guardado (${data.blocks.length} bloques, ${data.functions.length} funciones)`, '#0066cc');
+    } else {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = suggestedName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      mostrarStatus(`✓ Descargado (${data.blocks.length} bloques, ${data.functions.length} funciones)`, '#0066cc');
+    }
+  } catch (err){
+    if (err && err.name === 'AbortError'){ mostrarStatus('Cancelado', '#888'); return; }
+    alert('Error al guardar: ' + (err && err.message ? err.message : err));
+    mostrarStatus('✗ Error al guardar', '#cc0000');
+  }
+}
+
+function crearItemDesde(item){
+  if (!item || typeof item !== 'object') return null;
+
+  if (item.type === 'texto'){
+    counter++;
+    const t = document.createElement('div');
+    t.id = 'st' + counter;
+    t.className = 'texto';
+    t.dataset.type = 'string';
+    t.innerHTML = `
+      <span class="tipo">string</span>
+      <span class="texto-contenido" contenteditable="true"></span>
+      <span class="agarre" draggable="true">⋮⋮</span>
+    `;
+    t.querySelector('.texto-contenido').textContent = item.content || '';
+    t.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    t.querySelector('.texto-contenido').addEventListener('input', refrescarEstado);
+    return t;
+  }
+
+  if (item.type === 'varget'){
+    counter++;
+    const vg = document.createElement('div');
+    vg.id = 'vg' + counter;
+    vg.className = 'varget';
+    vg.draggable = true;
+    vg.innerHTML = `
+      <span class="tipo-varget">var</span>
+      <span class="var-nombre-ref" contenteditable="true"></span>
+      <span class="agarre agarre-var" draggable="true">⋮⋮</span>
+    `;
+    vg.querySelector('.var-nombre-ref').textContent = item.name || '';
+    vg.querySelector('.agarre').addEventListener('dragstart', dragstartHandler);
+    vg.querySelector('.var-nombre-ref').addEventListener('input', refrescarEstado);
+    return vg;
+  }
+
+  if (item.type === 'piconst'){ return crearPiBlock(); }
+
+  return null;
+}
+
+function appendItems(hueco, items){
+  (items || []).forEach(item => {
+    if (item && item.type === 'concatenar'){
+      appendItems(hueco, item.items);
+      return;
+    }
+    const el = crearItemDesde(item);
+    if (el) hueco.appendChild(el);
+  });
+}
+
+const nombresVariablesEnCarga = new Set();
+function recopilarNombresVariables(datos){
+  if (!datos || typeof datos !== 'object') return;
+  const tiposConDestino = new Set(['variable', 'leervar', ...SIMPLE_BLOCK_CONFIG.map(([tipo]) => tipo)]);
+  if (tiposConDestino.has(datos.type) && typeof datos.nombre === 'string' && datos.nombre.trim()){
+    nombresVariablesEnCarga.add(datos.nombre.trim());
+  }
+  if (Array.isArray(datos.blocks)) datos.blocks.forEach(recopilarNombresVariables);
+  if (Array.isArray(datos.functions)) datos.functions.forEach(recopilarNombresVariables);
+}
+
+function normalizarArgumentoGuardado(argumento, valorAntiguo){
+  if (argumento === undefined){
+    if (valorAntiguo === undefined || valorAntiguo === null || String(valorAntiguo).trim() === '') return null;
+    const raw = String(valorAntiguo);
+    return nombresVariablesEnCarga.has(raw.trim())
+      ? {type:'varget', name:raw.trim()}
+      : {type:'texto', content:raw};
+  }
+  if (argumento === null) return null;
+  if (typeof argumento !== 'object') return {type:'texto', content:String(argumento)};
+  if (argumento.type === 'texto') return {type:'texto', content:String(argumento.content ?? '')};
+  if (argumento.type === 'varget') return {type:'varget', name:String(argumento.name ?? '')};
+  throw new Error('Argumento inválido: solo se admite una cadena de texto o una variable');
+}
+
+function cargarArgumento(slot, argumento, valorAntiguo){
+  ponerArgumento(slot, normalizarArgumentoGuardado(argumento, valorAntiguo));
+}
+
+function crearBloqueDesde(datos){
+  if (!datos || typeof datos !== 'object') throw new Error('Bloque inválido');
+  let el, hueco, huecoSel;
+
+  if (datos.type === 'repeat'){
+    el = addRepetir();
+    cargarArgumento(el.querySelector('.repeat-campo'), datos.countArg, datos.count);
+    const cuerpo = el.querySelector('.repeat-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'if-range'){
+    el = addIfEntre();
+    cargarArgumento(el.querySelector('.if-variable'), datos.variableArg, datos.variable);
+    cargarArgumento(el.querySelector('.if-min'), datos.minArg, datos.min);
+    cargarArgumento(el.querySelector('.if-max'), datos.maxArg, datos.max);
+    const cuerpo = el.querySelector('.if-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'if'){
+    el = addIf();
+    cargarArgumento(el.querySelector('.if-variable'), datos.leftArg, datos.variable);
+    el.querySelector('.if-operador').value = datos.operator || '>';
+    cargarArgumento(el.querySelector('.if-valor'), datos.rightArg, datos.value);
+    const cuerpo = el.querySelector('.if-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'while-range'){
+    el = addMientrasEntre();
+    cargarArgumento(el.querySelector('.while-variable'), datos.variableArg, datos.variable);
+    cargarArgumento(el.querySelector('.while-min'), datos.minArg, datos.min);
+    cargarArgumento(el.querySelector('.while-max'), datos.maxArg, datos.max);
+    const cuerpo = el.querySelector('.while-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'while'){
+    el = addMientras();
+    cargarArgumento(el.querySelector('.while-variable'), datos.leftArg, datos.variable);
+    el.querySelector('.while-operador').value = datos.operator || '>';
+    cargarArgumento(el.querySelector('.while-valor'), datos.rightArg, datos.value);
+    const cuerpo = el.querySelector('.while-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'contar'){
+    el = addContar();
+    cargarArgumento(el.querySelector('.contar-variable'), datos.variableArg, datos.variable);
+    cargarArgumento(el.querySelector('.contar-desde'), datos.startArg, datos.start);
+    cargarArgumento(el.querySelector('.contar-hasta'), datos.endArg, datos.end);
+    const cuerpo = el.querySelector('.contar-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => { const hijo = crearBloqueDesde(b); if (hijo) cuerpo.appendChild(hijo); });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'definir'){
+    el = addDefinir(datos.nombre || 'nombre del bloque');
+    const cuerpo = el.querySelector('.def-cuerpo');
+    cuerpo.innerHTML = '';
+    (datos.blocks || []).forEach(b => {
+      if (b && b.type === 'definir') return;
+      const hijo = crearBloqueDesde(b);
+      if (hijo && !hijo.classList.contains('definir')) {
+        cuerpo.appendChild(hijo);
+      }
+    });
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'llamar'){
+    el = crearLlamarBlock(datos.nombre || 'nombre del bloque');
+    document.getElementById('div1').appendChild(el);
+    refrescarEstado();
+    return el;
+  }
+
+  if (datos.type === 'variable'){
+    el = addVariable();
+    huecoSel = '.var-hueco';
+    hueco = el.querySelector(huecoSel);
+    hueco.innerHTML = '';
+    const nameEl = el.querySelector('.var-nombre');
+    if (nameEl) nameEl.textContent = datos.nombre || 'x';
+  } else if (datos.type === 'leervar'){
+    el = addLeer();
+    huecoSel = '.leer-hueco';
+    hueco = el.querySelector(huecoSel);
+    hueco.innerHTML = '';
+    const nameEl = el.querySelector('.var-nombre');
+    if (nameEl) nameEl.textContent = datos.nombre || 'dato';
+  } else if (datos.type === 'mostrar'){
+    el = addMostrar();
+    huecoSel = '.hueco';
+    hueco = el.querySelector(huecoSel);
+    hueco.innerHTML = '';
+  } else {
+    const cfg = CLS_TO_OPSCFG[datos.type];
+    if (!cfg) throw new Error('Tipo de bloque desconocido: ' + datos.type);
+    el = addOperacion(cfg);
+    huecoSel = '.' + cfg.huecoCls;
+    hueco = el.querySelector(huecoSel);
+    hueco.innerHTML = '';
+    const nameEl = el.querySelector('.var-nombre');
+    if (nameEl) nameEl.textContent = datos.nombre || cfg.varDefault;
+  }
+
+  appendItems(hueco, datos.items);
+  refrescarEstado();
+  return el;
+}
+
+function cargarDesdeJSON(data){
+  if (!data || typeof data !== 'object') throw new Error('No es un objeto JSON');
+  if (!Array.isArray(data.blocks)) throw new Error('Falta el campo "blocks"');
+  nombresVariablesEnCarga.clear();
+  recopilarNombresVariables(data);
+  const div1 = document.getElementById('div1');
+  div1.innerHTML = '';
+  document.querySelectorAll('.funcion-panel').forEach(p => p.remove());
+  funcPanelCount = 0;
+
+  let total = 0;
+  const blocks = data.blocks;
+  const funcs = Array.isArray(data.functions) ? data.functions.slice() : [];
+
+  blocks.forEach((b, i) => {
+    try { crearBloqueDesde(b); total++; }
+    catch (err){ throw new Error(`Bloque ${i} (${b && b.type}): ${err.message}`); }
+  });
+
+  funcs.forEach((b, i) => {
+    try { if (b && b.type === 'definir') crearBloqueDesde(b); total++; }
+    catch (err){ throw new Error(`Función ${i} (${b && b.type}): ${err.message}`); }
+  });
+
+  refrescarEstado();
+  div1.scrollTop = 0;
+  return total;
+}
+
+async function cargarArchivo(){
+  try {
+    if (fsApiDisponible()){
+      const [handle] = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{
+          description: 'Archivo JSON de bloques',
+          accept: { 'application/json': ['.json'] }
+        }],
+        excludeAcceptAllOption: false
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch (e) { throw new Error('El archivo no contiene JSON válido: ' + e.message); }
+      const n = cargarDesdeJSON(data);
+      mostrarStatus(`✓ Cargado "${file.name}" (${n} bloques)`, '#cc6600');
+    } else {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json,application/json';
+      input.style.display = 'none';
+      input.addEventListener('change', ev => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) { document.body.removeChild(input); return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const data = JSON.parse(e.target.result);
+            const n = cargarDesdeJSON(data);
+            mostrarStatus(`✓ Cargado "${file.name}" (${n} bloques)`, '#cc6600');
+          } catch (err){
+            alert('No se pudo cargar el archivo:\n' + err.message);
+            mostrarStatus('✗ Error al cargar', '#cc0000');
+          }
+          document.body.removeChild(input);
+        };
+        reader.onerror = () => {
+          alert('Error leyendo el archivo');
+          document.body.removeChild(input);
+        };
+        reader.readAsText(file);
+      });
+      document.body.appendChild(input);
+      input.click();
+    }
+  } catch (err){
+    if (err && err.name === 'AbortError'){ mostrarStatus('Cancelado', '#888'); return; }
+    alert('No se pudo cargar el archivo:\n' + (err && err.message ? err.message : err));
+    mostrarStatus('✗ Error al cargar', '#cc0000');
+  }
+}
+
+/* --------------------------- EJECUTAR --------------------------- */
+function recolectarNums(hueco, vars){
+  const nums = [];
+  if (!hueco) return nums;
+  hueco.querySelectorAll(VALORES).forEach(el => {
+    let val = "";
+    if (el.classList.contains('texto')) val = textoDe(el);
+    else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      val = (name in vars) ? vars[name] : "0";
+    } else if (el.classList.contains('piconst')){
+      val = String(Math.PI);
+    }
+    const n = parseFloat(val);
+    if (!isNaN(n)) nums.push(n);
+  });
+  return nums;
+}
+
+function evaluarHueco(hueco, vars){
+  let resultado = "";
+  if (!hueco) return resultado;
+  hueco.querySelectorAll(VALORES).forEach(el => {
+    if (el.classList.contains('texto')){
+      resultado += textoDe(el);
+    } else if (el.classList.contains('varget')){
+      const name = nombreRefDe(el);
+      resultado += (name in vars) ? vars[name] : '[?' + name + ']';
+    } else if (el.classList.contains('piconst')){
+      resultado += String(Math.PI);
+    }
+  });
+  return resultado;
+}
+
+function evaluarSuma(hueco, vars){
+  let suma = 0;
+  recolectarNums(hueco, vars).forEach(n => suma += n);
+  return suma;
+}
+
+function evaluarMulti(hueco, vars){
+  const nums = recolectarNums(hueco, vars);
+  if (nums.length === 0) return 0;
+  let prod = 1;
+  nums.forEach(n => prod *= n);
+  return prod;
+}
+
+function evaluarFoldLeft(hueco, vars, op, initialIfEmpty=0){
+  const nums = recolectarNums(hueco, vars);
+  if (nums.length === 0) return initialIfEmpty;
+  if (nums.length === 1) return nums[0];
+  let result = nums[0];
+  for (let i = 1; i < nums.length; i++) result = op(result, nums[i]);
+  return result;
+}
+
+function evaluarPotencia(hueco, vars){ return evaluarFoldLeft(hueco, vars, (a,b) => Math.pow(a,b)); }
+function evaluarDivision(hueco, vars){ return evaluarFoldLeft(hueco, vars, (a,b) => a / b); }
+function evaluarModulo(hueco, vars){   return evaluarFoldLeft(hueco, vars, (a,b) => a % b); }
+function evaluarEntero(hueco, vars){   return evaluarFoldLeft(hueco, vars, (a,b) => Math.trunc(a / b)); }
+
+function evaluarLog(hueco, vars){
+  const nums = recolectarNums(hueco, vars);
+  if (nums.length === 0) return 0;
+  let suma = 0;
+  nums.forEach(n => { suma += Math.log10(n); });
+  return suma;
+}
+
+function evaluarSeno(hueco, vars){
+  const nums = recolectarNums(hueco, vars);
+  if (nums.length === 0) return 0;
+  let suma = 0;
+  nums.forEach(n => { suma += Math.sin(n); });
+  return suma;
+}
+
+function evaluarCoseno(hueco, vars){
+  const nums = recolectarNums(hueco, vars);
+  if (nums.length === 0) return 0;
+  let suma = 0;
+  nums.forEach(n => { suma += Math.cos(n); });
+  return suma;
+}
+
+const EJEC_SELECTORES = [
+  ['variable',  '.var-hueco',  (h, vars) => evaluarHueco(h, vars)],
+  ['sumavar',   '.suma-hueco', (h, vars) => String(evaluarSuma(h, vars))],
+  ['multivar',  '.multi-hueco',(h, vars) => String(evaluarMulti(h, vars))],
+  ['potvar',    '.pot-hueco',  (h, vars) => String(evaluarPotencia(h, vars))],
+  ['divvar',    '.divi-hueco', (h, vars) => String(evaluarDivision(h, vars))],
+  ['modvar',    '.mod-hueco',  (h, vars) => String(evaluarModulo(h, vars))],
+  ['entvar',    '.ent-hueco',  (h, vars) => String(evaluarEntero(h, vars))],
+  ['logvar',    '.log-hueco',  (h, vars) => String(evaluarLog(h, vars))],
+  ['senvar',    '.sen-hueco',  (h, vars) => String(evaluarSeno(h, vars))],
+  ['cosvar',    '.cos-hueco',  (h, vars) => String(evaluarCoseno(h, vars))],
+];
+
+function resolverArgumento(slot, vars){
+  const el = slot && slot.firstElementChild;
+  if (!el || !itemEsValido(el)) return {valido:false, valor:''};
+  if (el.classList.contains('texto')) return {valido:true, valor:textoDe(el)};
+  if (el.classList.contains('varget')){
+    const name = nombreRefDe(el);
+    if (!Object.prototype.hasOwnProperty.call(vars, name)) return {valido:false, valor:''};
+    return {valido:true, valor: String(vars[name])};
+  }
+  return {valido:false, valor:''};
+}
+
+const MAX_ITERACIONES = 100000;
+
+function compararValores(a, b, op){
+  const na = parseFloat(a);
+  const nb = parseFloat(b);
+  const ambosNum = !isNaN(na) && !isNaN(nb);
+  if (op === '==' || op === '!='){
+    const iguales = ambosNum ? (na === nb) : (String(a) === String(b));
+    return op === '==' ? iguales : !iguales;
+  }
+  if (!ambosNum) return false;
+  switch (op){
+    case '>':  return na > nb;
+    case '<':  return na < nb;
+    case '>=': return na >= nb;
+    case '<=': return na <= nb;
+  }
+  return false;
+}
+
+function ejecutarLista(bloques, ctx){
+  for (const el of bloques){
+    if (ctx.detenido) break;
+    ejecutarBloque(el, ctx);
+  }
+}
+
+function ejecutarBloque(el, ctx){
+  if (!el || !el.classList) return;
+
+  if (el.classList.contains('mostrar')){
+    const hueco = el.querySelector('.hueco');
+    ctx.salida.push(evaluarHueco(hueco, ctx.vars));
+    return;
+  }
+
+  if (el.classList.contains('leervar')){
+    const nombre = nombreVarDe(el);
+    if (!nombre) return;
+    const hueco = el.querySelector('.leer-hueco');
+    const msg = evaluarHueco(hueco, ctx.vars) || 'Valor:';
+    let resp = '';
+    try { resp = prompt(msg); } catch (e) { resp = ''; }
+    ctx.vars[nombre] = resp == null ? '' : String(resp);
+    return;
+  }
+
+  for (const [cls, huecoSel, fn] of EJEC_SELECTORES){
+    if (el.classList.contains(cls)){
+      const nombre = nombreVarDe(el);
+      const hueco = el.querySelector(huecoSel);
+      if (nombre && hueco) ctx.vars[nombre] = fn(hueco, ctx.vars);
+      return;
+    }
+  }
+
+  if (el.classList.contains('if-bloque')){
+    const esRango = el.classList.contains('if-range');
+    let cond = false;
+    if (esRango){
+      const rv = resolverArgumento(el.querySelector('.if-variable'), ctx.vars);
+      const rmin = resolverArgumento(el.querySelector('.if-min'), ctx.vars);
+      const rmax = resolverArgumento(el.querySelector('.if-max'), ctx.vars);
+      if (!rv.valido || !rmin.valido || !rmax.valido) return;
+      const v = parseFloat(rv.valor), lo = parseFloat(rmin.valor), hi = parseFloat(rmax.valor);
+      if (isNaN(v) || isNaN(lo) || isNaN(hi)) return;
+      cond = v >= lo && v <= hi;
+    } else {
+      const left = resolverArgumento(el.querySelector('.if-variable'), ctx.vars);
+      const right = resolverArgumento(el.querySelector('.if-valor'), ctx.vars);
+      if (!left.valido || !right.valido) return;
+      const op = el.querySelector('.if-operador')?.value || '>';
+      cond = compararValores(left.valor, right.valor, op);
+    }
+    if (cond){
+      const cuerpo = el.querySelector('.if-cuerpo');
+      ejecutarLista(Array.from(cuerpo.children), ctx);
+    }
+    return;
+  }
+
+  if (el.classList.contains('while-bloque')){
+    const esRango = el.classList.contains('while-range');
+    const cuerpo = el.querySelector('.while-cuerpo');
+    let iter = 0;
+    while (iter++ < MAX_ITERACIONES){
+      let cond = false;
+      if (esRango){
+        const rv = resolverArgumento(el.querySelector('.while-variable'), ctx.vars);
+        const rmin = resolverArgumento(el.querySelector('.while-min'), ctx.vars);
+        const rmax = resolverArgumento(el.querySelector('.while-max'), ctx.vars);
+        if (!rv.valido || !rmin.valido || !rmax.valido) break;
+        const v = parseFloat(rv.valor), lo = parseFloat(rmin.valor), hi = parseFloat(rmax.valor);
+        if (isNaN(v) || isNaN(lo) || isNaN(hi)) break;
+        cond = v >= lo && v <= hi;
+      } else {
+        const left = resolverArgumento(el.querySelector('.while-variable'), ctx.vars);
+        const right = resolverArgumento(el.querySelector('.while-valor'), ctx.vars);
+        if (!left.valido || !right.valido) break;
+        const op = el.querySelector('.while-operador')?.value || '>';
+        cond = compararValores(left.valor, right.valor, op);
+      }
+      if (!cond) break;
+      ejecutarLista(Array.from(cuerpo.children), ctx);
+    }
+    return;
+  }
+
+  if (el.classList.contains('contar-bloque')){
+    const varSlot = el.querySelector('.contar-variable');
+    const varEl = varSlot && varSlot.firstElementChild;
+    let nombreVar = '';
+    if (varEl && varEl.classList.contains('varget')) nombreVar = nombreRefDe(varEl).trim();
+    else if (varEl && varEl.classList.contains('texto')) nombreVar = textoDe(varEl).trim();
+    const rd = resolverArgumento(el.querySelector('.contar-desde'), ctx.vars);
+    const rh = resolverArgumento(el.querySelector('.contar-hasta'), ctx.vars);
+    if (!nombreVar || !rd.valido || !rh.valido) return;
+    const desde = parseFloat(rd.valor);
+    const hasta = parseFloat(rh.valor);
+    if (isNaN(desde) || isNaN(hasta)) return;
+    const cuerpo = el.querySelector('.contar-cuerpo');
+    const paso = desde <= hasta ? 1 : -1;
+    for (let i = desde; paso > 0 ? i <= hasta : i >= hasta; i += paso){
+      if (Math.abs(i) > MAX_ITERACIONES) break;
+      ctx.vars[nombreVar] = String(i);
+      ejecutarLista(Array.from(cuerpo.children), ctx);
+      if (ctx.detenido) break;
+    }
+    return;
+  }
+
+  if (el.classList.contains('repeat-bloque')){
+    const r = resolverArgumento(el.querySelector('.repeat-campo'), ctx.vars);
+    if (!r.valido) return;
+    const n = parseInt(r.valor, 10);
+    if (isNaN(n) || n <= 0) return;
+    const cuerpo = el.querySelector('.repeat-cuerpo');
+    const tope = Math.min(n, MAX_ITERACIONES);
+    for (let i = 0; i < tope; i++){
+      ejecutarLista(Array.from(cuerpo.children), ctx);
+      if (ctx.detenido) break;
+    }
+    return;
+  }
+
+  if (el.classList.contains('definir')){
+    const nombre = nombreDefDe(el);
+    if (nombre) ctx.funciones[nombre] = el;
+    return;
+  }
+
+  if (el.classList.contains('llamar')){
+    const nombre = nombreLlamarDe(el);
+    if (!nombre) return;
+    const def = ctx.funciones[nombre];
+    if (!def){
+      ctx.salida.push('[? función no encontrada: ' + nombre + ']');
+      return;
+    }
+    if (ctx.pila.filter(n => n === nombre).length >= 50){
+      ctx.salida.push('[? recursión excesiva: ' + nombre + ']');
+      return;
+    }
+    ctx.pila.push(nombre);
+    const cuerpo = def.querySelector('.def-cuerpo');
+    ejecutarLista(Array.from(cuerpo.children), ctx);
+    ctx.pila.pop();
+    return;
+  }
+}
+
+function ejecutarPrograma(){
+  const div1 = document.getElementById('div1');
+  const pantalla = document.getElementById('pantalla');
+  if (!div1 || !pantalla) return;
+
+  const ctx = {
+    vars: {},
+    salida: [],
+    funciones: {},
+    pila: [],
+    detenido: false
+  };
+
+  document.querySelectorAll('.definir').forEach(d => {
+    const nombre = nombreDefDe(d);
+    if (nombre) ctx.funciones[nombre] = d;
+  });
+
+  try {
+    ejecutarLista(Array.from(div1.children), ctx);
+  } catch (err){
+    ctx.salida.push('⚠ Error: ' + (err && err.message ? err.message : err));
+  }
+
+  pantalla.textContent = ctx.salida.join('\n');
+}
+
+/* ----------------------- ARRASTRE DE PANELES ----------------------- */
+function activarArrastrePanel(panel){
+  const header = panel.querySelector('.floating-header');
+  if (!header) return;
+  let arrastrando = false, offX = 0, offY = 0;
+
+  header.addEventListener('mousedown', ev => {
+    if (ev.target.closest('button')) return;
+    arrastrando = true;
+    bringToFront(panel);
+    const r = panel.getBoundingClientRect();
+    offX = ev.clientX - r.left;
+    offY = ev.clientY - r.top;
+    ev.preventDefault();
+  });
+
+  document.addEventListener('mousemove', ev => {
+    if (!arrastrando) return;
+    if (panel.id === 'paletaPanel'){
+      panel.style.left = Math.max(0, ev.clientX - offX) + 'px';
+      panel.style.top  = Math.max(0, ev.clientY - offY) + 'px';
+    } else {
+      const l = ev.clientX - offX + window.scrollX;
+      const t = ev.clientY - offY + window.scrollY;
+      panel.style.left = Math.max(0, l) + 'px';
+      panel.style.top  = Math.max(0, t) + 'px';
+    }
+  });
+
+  document.addEventListener('mouseup', () => { arrastrando = false; });
+}
+
+/* ----------------------------- INIT ----------------------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  const div1 = document.getElementById('div1');
+  if (div1){
+    div1.classList.add('drop-stack');
+    div1.addEventListener('drop', dropHandler);
+    div1.addEventListener('dragover', dragoverHandler);
+  }
+  document.querySelectorAll('.floating-panel').forEach(activarArrastrePanel);
+  const btn = document.getElementById('btnEjecutar');
+  if (btn) btn.addEventListener('click', ejecutarPrograma);
+  refrescarEstado();
+});
+</script>
+</head>
+<body>
+  <h1>🧩 Constructor de Bloques</h1>
+  <p>Arrastra los bloques para construir tu programa. Usa los botones de la barra para añadir comandos. Pulsa <b>▶ EJECUTAR</b> para ver el resultado. Los campos de <b>CONTAR</b> aceptan cadenas de texto o variables.</p>
+
+  <div id="toolbar">
+    <button class="add-btn" onclick="addMostrar()">MOSTRAR</button>
+    <button class="add-btn" onclick="addString()">string</button>
+    <button class="add-btn" onclick="addVarget()">var</button>
+    <button class="add-btn" onclick="addPi()">π</button>
+    <button class="add-btn" onclick="addVariable()">variable =</button>
+    <button class="add-btn" onclick="addLeer()">leer →</button>
+    <button class="add-btn" onclick="addSuma()">suma</button>
+    <button class="add-btn" onclick="addMultiplicar()">multiplicar</button>
+    <button class="add-btn" onclick="addPotencia()">potencia</button>
+    <button class="add-btn" onclick="addDivision()">división</button>
+    <button class="add-btn" onclick="addModulo()">resto</button>
+    <button class="add-btn" onclick="addEntero()">entero</button>
+    <button class="add-btn" onclick="addLog()">log10</button>
+    <button class="add-btn" onclick="addSeno()">sen</button>
+    <button class="add-btn" onclick="addCoseno()">cos</button>
+    <button class="add-btn" onclick="addIf()">SI</button>
+    <button class="add-btn" onclick="addIfEntre()">SI entre</button>
+    <button class="add-btn" onclick="addMientras()">MIENTRAS</button>
+    <button class="add-btn" onclick="addMientrasEntre()">MIENTRAS entre</button>
+    <button class="add-btn" onclick="addContar()">CONTAR</button>
+    <button class="add-btn" onclick="addRepetir()">REPETIR</button>
+    <button class="add-btn" onclick="addDefinir()">definir</button>
+    <button class="add-btn" onclick="addLlamar()">llamar</button>
+    <button class="add-btn save-btn" onclick="guardarArchivo()">💾 Guardar</button>
+    <button class="add-btn load-btn" onclick="cargarArchivo()">📂 Cargar</button>
+    <button class="add-btn" onclick="borrarTodo()">🗑 Borrar todo</button>
+    <span id="statusMsg"></span>
+  </div>
+
+  <div class="floating-panel script-panel">
+    <div class="floating-header">
+      <span>📜 SCRIPT PRINCIPAL</span>
+      <span class="panel-hint">arrastra esta barra para moverlo</span>
+    </div>
+    <div class="floating-body">
+      <div id="div1" class="drop-stack"></div>
+    </div>
+  </div>
+
+  <div id="paletaPanel" class="floating-panel">
+    <div class="floating-header">
+      <span>🔗 FUNCIONES</span>
+      <span class="panel-hint">arrastra al script</span>
+    </div>
+    <div class="floating-body" id="paletaBody"></div>
+  </div>
+
+  <button id="btnEjecutar">▶ EJECUTAR</button>
+  <div id="pantalla"></div>
+</body>
+</html>
